@@ -1,36 +1,31 @@
 services:
-  backend: # node/serverside
-    build: 
-      context: ./backend
-      dockerfile: Dockerfile_brackend
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
+  # backend: # node/serverside
+  #   build: 
+  #     context: ./backend
+  #     dockerfile: Dockerfile_brackend
+  #   ports:
+  #     - "3000:3000"
+  #   volumes:
+  #     - ./backend:/app
+  #     - /app/node_modules
+  #   environment:
+  #     - NODE_ENV=development
 
-  frontend: # angular/clientside
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile_frontend
-    ports:
-      - "4200:4200"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
+  # frontend: # angular/clientside
+  #   build:
+  #     context: ./frontend
+  #     dockerfile: Dockerfile_frontend
+  #   ports:
+  #     - "4200:4200"
+  #   volumes:
+  #     - ./frontend:/app
+  #     - /app/node_modules
+  #   environment:
+  #     - NODE_ENV=development
 
-  database: # mongodb
+  mongodb:
     image: mongo:latest
     ports:
-      - "27017:27017"
-    environment:
-      MONGO_INITDB_DATABASE: dbVegetables
+      - "27027:27017"
     volumes:
-      - db_data:/data/db
-
-volumes:
-  db_data:
+      - ./database/data:/data/db
