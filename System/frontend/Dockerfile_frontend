@@ -2,8 +2,13 @@ FROM node:latest
 
 WORKDIR /app
 
+COPY package*.json ./
+
+RUN npm install
+RUN npm install -g @angular/cli
+
 COPY . .
 
-EXPOSE 4200
+EXPOSE 8686
 
-CMD ["ng", "serve", "--open"]
+CMD ["ng", "serve", "--host", "0.0.0.0", "--port", "8686"]
