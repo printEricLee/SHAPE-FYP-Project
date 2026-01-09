@@ -1,13 +1,11 @@
-FROM node:latest
+FROM node:25
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY . .
 
 RUN npm install
 RUN npm install -g @angular/cli
-
-COPY . .
 
 EXPOSE 8686
 
