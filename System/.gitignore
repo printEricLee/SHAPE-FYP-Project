@@ -1,28 +1,63 @@
-
-# Node/Angular build outputs and caches
 **/dist/
 **/.angular/cache/
 coverage/
 
-# Dependency directories (catch-all)
 **/node_modules/
 
-# Logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Local environment files
 .env
 **/.env
 .env.local
 .env.*.local
 
-# Editor/OS noise
+# Service-specific env files
+backend/.env*
+frontend/.env*
+
 .vscode/
 .DS_Store
 Thumbs.db
 
-# Docker
-.dockerignore
+# IDE/project files
+.idea/
+.vs/
+.history/
+*.iml
+
+# Yarn modern cache and PnP
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+.yarn/build-state.yml
+.pnp.*
+pnpm-debug.log*
+
+# Lint/test caches
+.eslintcache
+.nyc_output
+coverage/
+
+# Logs
+logs/
+**/logs/
+
+# Docker (local-only overrides)
+docker-compose.override.yml
+
+# PostgreSQL data directory (do not commit database files)
+database/pgdata/
+database/pgdata/**
+database/backup*/
+database/dumps/
+
+# Temp files
+tmp/
+temp/
+.tmp/
+
+database/pgdata/
+database/pgdata/**
