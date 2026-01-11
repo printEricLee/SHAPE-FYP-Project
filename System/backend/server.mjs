@@ -1,13 +1,17 @@
 import express from 'express';
 import { Pool } from 'pg';
 import { setupGetRoutes } from './routes/getRoutes.mjs';
+import { setupPostRoutes } from './routes/postRoutes.mjs';
+import { setupPutRoutes } from './routes/putRoutes.mjs';
+import { setupDeleteRoutes } from './routes/deleteRoutes.mjs';
 
 const app = express();
+app.use(express.json());
 
 // Postgres connection pool
 const pool = new Pool({
     user: 'admin',
-    host: 'postgres',
+    host: 'db',
     port: 5432,
     database: 'mydb',
     password: 'pass123'
@@ -39,6 +43,9 @@ function message(status, code, message, result) {
 }
 
 setupGetRoutes(app, pool, message);
+setupPostRoutes(app, pool, message);
+setupPutRoutes(app, pool, message);
+setupDeleteRoutes(app, pool, message);
 
 app.listen(8080,
     () =>

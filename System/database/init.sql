@@ -1,6 +1,4 @@
--- ==============================
 -- Table: Users
--- ==============================
 CREATE TABLE IF NOT EXISTS users (
     user_id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -10,9 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ==============================
 -- Table: Products
--- ==============================
 CREATE TABLE IF NOT EXISTS products (
     product_id SERIAL PRIMARY KEY,
     farmer_id INT NOT NULL,
@@ -26,9 +22,7 @@ CREATE TABLE IF NOT EXISTS products (
     CONSTRAINT fk_products_farmer FOREIGN KEY (farmer_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- ==============================
 -- Table: Orders
--- ==============================
 CREATE TABLE IF NOT EXISTS orders (
     order_id SERIAL PRIMARY KEY,
     customer_id INT NOT NULL,
@@ -38,9 +32,7 @@ CREATE TABLE IF NOT EXISTS orders (
     CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- ==============================
 -- Table: Order_Items
--- ==============================
 CREATE TABLE IF NOT EXISTS order_items (
     order_item_id SERIAL PRIMARY KEY,
     order_id INT NOT NULL,
@@ -51,9 +43,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
 );
 
--- ==============================
 -- Table: Payments
--- ==============================
 CREATE TABLE IF NOT EXISTS payments (
     payment_id SERIAL PRIMARY KEY,
     order_id INT NOT NULL,
@@ -64,9 +54,7 @@ CREATE TABLE IF NOT EXISTS payments (
     CONSTRAINT fk_payments_order FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE
 );
 
--- ==============================
 -- Table: Delivery
--- ==============================
 CREATE TABLE IF NOT EXISTS delivery (
     delivery_id SERIAL PRIMARY KEY,
     order_id INT NOT NULL,
@@ -76,9 +64,7 @@ CREATE TABLE IF NOT EXISTS delivery (
     CONSTRAINT fk_delivery_order FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE
 );
 
--- ==============================
 -- Table: Reviews
--- ==============================
 CREATE TABLE IF NOT EXISTS reviews (
     review_id SERIAL PRIMARY KEY,
     customer_id INT NOT NULL,
@@ -90,35 +76,9 @@ CREATE TABLE IF NOT EXISTS reviews (
     CONSTRAINT fk_reviews_product FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
 );
 
--- ==============================
--- Create Indexes for Performance
--- ==============================
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_role ON users(role);
-CREATE INDEX idx_products_farmer ON products(farmer_id);
-CREATE INDEX idx_products_category ON products(category);
-CREATE INDEX idx_orders_customer ON orders(customer_id);
-CREATE INDEX idx_orders_status ON orders(status);
-CREATE INDEX idx_order_items_order ON order_items(order_id);
-CREATE INDEX idx_order_items_product ON order_items(product_id);
-CREATE INDEX idx_payments_order ON payments(order_id);
-CREATE INDEX idx_delivery_order ON delivery(order_id);
-CREATE INDEX idx_reviews_customer ON reviews(customer_id);
-CREATE INDEX idx_reviews_product ON reviews(product_id);
 
 
-
-
-
-
-
-
-
-
-
--- ==============================
 -- Insert Test Data
--- ==============================
 -- Insert Test Users (Customers, Farmers, and Admin)
 INSERT INTO users (name, email, phone, role) VALUES
     ('John Smith', 'john.smith@example.com', '91234567', 'customer'),

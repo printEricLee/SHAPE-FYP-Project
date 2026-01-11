@@ -1,12 +1,15 @@
 FROM node:25
 
-WORKDIR /app
+WORKDIR /home/node/app
+
+ENV CHOKIDAR_USEPOLLING=true
+
+COPY package*.json ./
+
+RUN npm install
 
 COPY . .
 
-RUN npm install
-RUN npm install -g @angular/cli
-
 EXPOSE 8686
 
-CMD ["ng", "serve", "--host", "0.0.0.0", "--port", "8686"]
+CMD ["npx", "ng", "serve", "--host", "0.0.0.0", "--port", "8686", "--poll", "2000"]
