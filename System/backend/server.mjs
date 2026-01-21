@@ -8,13 +8,12 @@ import { setupDeleteRoutes } from './routes/deleteRoutes.mjs';
 const app = express();
 app.use(express.json());
 
-// Postgres connection pool
 const pool = new Pool({
-    user: 'admin',
-    host: 'db',
+    user: 'postgres',
+    host: 'postgres_db',
     port: 5432,
-    database: 'mydb',
-    password: 'pass123'
+    database: 'mydatabase',
+    password: 'postgres'
 });
 
 pool.connect(
@@ -50,6 +49,6 @@ setupDeleteRoutes(app, pool, message);
 app.listen(8080,
     () =>
         console.log(
-            'Server running on :8080'
+            'Server running on :http://localhost:8080/'
         )
 );

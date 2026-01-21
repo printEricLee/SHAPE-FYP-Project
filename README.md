@@ -271,6 +271,9 @@ docker-compose logs postgres
 docker-compose down
 docker-compose build --no-cache
 docker-compose up
+
+# Connect to PostgreSQL manually
+docker exec -it postgres_db psql -U postgres -d mydatabase
 ```
 
 ### Database connection errors

@@ -1,15 +1,9 @@
-FROM node:25
+FROM node:25.3-alpine
 
-WORKDIR /home/node/app
-
-ENV CHOKIDAR_USEPOLLING=true
-
-COPY package*.json ./
+WORKDIR /app
 
 RUN npm install
 
-COPY . .
+EXPOSE 4200
 
-EXPOSE 8686
-
-CMD ["npx", "ng", "serve", "--host", "0.0.0.0", "--port", "8686", "--poll", "2000"]
+CMD ["ng", "serve", "--host", "0.0.0.0", "--disable-host-check"]
