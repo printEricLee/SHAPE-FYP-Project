@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e74c3c"/>
+      <stop offset="100%" stop-color="#c0392b"/>
+    </linearGradient>
+    <radialGradient id="tomato" cx="0.4" cy="0.35">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#e74c3c"/>
+    </radialGradient>
+    <radialGradient id="pepper" cx="0.4" cy="0.3">
+      <stop offset="0%" stop-color="#f9e74a"/>
+      <stop offset="100%" stop-color="#f1c40f"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- Tomato -->
+  <g transform="translate(160,170)">
+    <circle r="65" fill="url(#tomato)"/>
+    <ellipse rx="20" ry="10" cy="-58" fill="#27ae60"/>
+    <line x1="0" y1="-58" x2="0" y2="-75" stroke="#27ae60" stroke-width="4" stroke-linecap="round"/>
+    <!-- Highlight -->
+    <ellipse cx="-20" cy="-25" rx="15" ry="10" fill="rgba(255,255,255,0.2)" transform="rotate(-20)"/>
+  </g>
+  <!-- Bell Pepper -->
+  <g transform="translate(290,230)">
+    <path d="M0,-45 Q-45,-30 -40,20 Q-35,60 -15,70 Q0,75 15,70 Q35,60 40,20 Q45,-30 0,-45Z" fill="url(#pepper)"/>
+    <!-- Stem -->
+    <rect x="-4" y="-60" width="8" height="18" rx="3" fill="#27ae60"/>
+    <!-- Segments -->
+    <path d="M0,-45 Q-5,10 -5,70" stroke="#d4ac0d" stroke-width="1.5" fill="none" opacity="0.4"/>
+    <path d="M0,-45 Q15,10 10,68" stroke="#d4ac0d" stroke-width="1.5" fill="none" opacity="0.3"/>
+    <!-- Highlight -->
+    <ellipse cx="-15" cy="-10" rx="10" ry="18" fill="rgba(255,255,255,0.15)" transform="rotate(-10)"/>
+  </g>
+  <!-- Small tomato -->
+  <g transform="translate(100,300)">
+    <circle r="30" fill="#e74c3c"/>
+    <ellipse rx="10" ry="5" cy="-27" fill="#27ae60"/>
+    <ellipse cx="-8" cy="-12" rx="6" ry="4" fill="rgba(255,255,255,0.2)" transform="rotate(-15)"/>
+  </g>
+  <!-- Sparkles -->
+  <circle cx="60" cy="80" r="4" fill="rgba(255,255,255,0.5)"/>
+  <circle cx="340" cy="70" r="3" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="350" cy="350" r="4" fill="rgba(255,255,255,0.3)"/>
+</svg>

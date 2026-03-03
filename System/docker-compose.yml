@@ -1,0 +1,45 @@
+services:
+
+  postgres:
+    build:
+      context: ./database
+      dockerfile: Dockerfile_db
+    container_name: postgres_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mydatabase"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - local-network
+
+  backend: # RESTful API server | NodeJS 
+    container_name: backend
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile_backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - local-network
+
+volumes:
+  postgres_data:
+
+networks:
+  local-network:
+    driver: bridge
+  
