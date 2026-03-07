@@ -24,6 +24,7 @@ function App() {
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem('user')) } catch { return null }
   })
+  const [match, setMatch] = useState([])
 
   const fontSizeMap = { small: '14px', medium: '16px', large: '18px', xlarge: '20px' }
   const appFontSize = fontSizeMap[fontSize] || '16px'
@@ -56,7 +57,10 @@ function App() {
             setStatusFilter={setStatusFilter}
           />
         } />
-        <Route path="/product" element={<Product t={t} fontSize={fontSize} lang={lang} cart={cart} setCart={setCart} searchTerm={searchTerm} statusFilter={statusFilter} setStatusFilter={setStatusFilter} />} />
+        <Route path="/product" element={<Product t={t} fontSize={fontSize} lang={lang}
+          cart={cart} setCart={setCart} searchTerm={searchTerm}
+          statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+          match={match} setMatch={setMatch} />} />
         <Route path="/cart" element={<Cart t={t} lang={lang} cart={cart} setCart={setCart} />} />
         <Route path="/checkout" element={<Checkout t={t} lang={lang} cart={cart} setCart={setCart} user={user} />} />
         <Route path="/login" element={<Login t={t} setUser={setUser} />} />
@@ -67,7 +71,7 @@ function App() {
         <Route path="/fontsize" element={<FontSize t={t} fontSize={fontSize} setFontSize={setFontSize} />} />
       </Routes>
 
-      <Footer 
+      <Footer
         t={t}
         lang={lang}
         cart={cart}

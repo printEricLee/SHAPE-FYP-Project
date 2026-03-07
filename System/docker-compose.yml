@@ -36,8 +36,20 @@ services:
     networks:
       - local-network
 
+  ollama: # Ollama server
+    container_name: ollama
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/ollama
+    entrypoint: /bin/sh -c "ollama serve & sleep 5 && ollama pull gemma:2b && tail -f /dev/null"
+    networks:
+      - local-network
+
 volumes:
   postgres_data:
+  ollama_data:
 
 networks:
   local-network:
