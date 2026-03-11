@@ -84,7 +84,8 @@ function Header({ t, lang, cart, setLang, searchTerm, setSearchTerm, statusFilte
                             onClick={() => navigate('/profile')}
                         >
                             <span className="w-6 h-6 rounded-full bg-white/25 flex items-center justify-center text-xs font-bold">
-                                {user.full_name?.charAt(0)?.toUpperCase()}
+                                {!user.icon ? user.full_name?.charAt(0)?.toUpperCase() : 
+                                <img src={user.icon} alt="User Icon" className="w-full h-full rounded-full object-cover" />}
                             </span>
                             {user.full_name}
                         </button>

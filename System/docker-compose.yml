@@ -1,6 +1,6 @@
 services:
 
-  postgres:
+  postgres: # database
     build:
       context: ./database
       dockerfile: Dockerfile_db
@@ -9,6 +9,7 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./images:/images
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -17,7 +18,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U postgres -d mydatabase"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 2
     networks:
       - local-network
 
@@ -44,6 +45,20 @@ services:
     volumes:
       - ollama_data:/ollama
     entrypoint: /bin/sh -c "ollama serve & sleep 5 && ollama pull gemma:2b && tail -f /dev/null"
+    networks:
+      - local-network
+
+  pgadmin: # website for managing PostgreSQL databases
+    image: dpage/pgadmin4
+    container_name: pgadmin_gui
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
     networks:
       - local-network
 

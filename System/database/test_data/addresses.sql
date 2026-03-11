@@ -3,8 +3,7 @@
 --     (https://www.landsd.gov.hk)
 --   • District divisions: Home Affairs Department, HKSAR – 18 District Councils
 --     (https://www.had.gov.hk)
---   • Hong Kong has no postal/zip code system; we use district names as the "zip_code" column.
-INSERT INTO addresses (address_id, street, city, state, zip_code, country, user_id)
+INSERT INTO addresses (address_id, street, city, state, postal_code, country, user_id)
 VALUES
     (1, 'Flat 12A, 88 Hennessy Road, Wan Chai',       'Hong Kong Island', 'Wan Chai',         'N/A', 'Hong Kong SAR', 1),
     (2, 'Village House 3, Kam Tin, Pat Heung',          'New Territories',  'Yuen Long',        'N/A', 'Hong Kong SAR', 2),

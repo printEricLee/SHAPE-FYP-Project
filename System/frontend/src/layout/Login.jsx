@@ -9,6 +9,8 @@ function Login({ t, setUser }) {
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
+  const [role, setRole] = useState('')
+  const [icon, setIcon] = useState(null)
   const [loading, setLoading] = useState(false)
 
   const handleLogin = async (e) => {
@@ -18,63 +20,67 @@ function Login({ t, setUser }) {
     try {
       const res = await fetch(`/api/users?email=${encodeURIComponent(email)}`)
       const json = await res.json()
-      if (json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
+      if (json.status === 'success') {
         const user = json.data[0]
         if (user.password_hash === password) {
           localStorage.setItem('user', JSON.stringify(user))
           setUser(user)
           navigate('/')
-        } else {
-          setError(t('login.error'))
         }
       } else {
         setError(t('login.error'))
+        return
       }
-    } catch {
-      setError(t('login.error'))
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const handleRegister = async (e) => {
     e.preventDefault()
     setError('')
     setLoading(true)
+    console.log("Registering user with:", { fullName, email, password, phone, role, icon })
     try {
       const res = await fetch('/api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          full_name: fullName,
-          email,
-          password_hash: password,
-          phone,
-          role: 'customer'
-        })
+        body: JSON.stringify(
+          {
+            full_name: fullName,
+            email: email,
+            password_hash: password,
+            phone: phone,
+            role: role || 'customer',
+            icon: icon ? URL.createObjectURL(icon) : null
+          }
+        )
       })
       const json = await res.json()
+      console.log("Server Response:", json);
       if (json.status === 'success') {
-        localStorage.setItem('user', JSON.stringify(json.data))
-        setUser(json.data)
-        navigate('/')
+        const user = json.data
+        localStorage.setItem('user', JSON.stringify(user))
+        setUser(user)
+        navigate('/login', setIsRegister(false))
+      } else if (json.err_message == 'Database insert error: duplicate key value violates unique constraint "users_email_key"') {
+        setError(t('login.duplicateEmail'))
+        return
       } else {
-        setError(json.message || t('login.error'))
+        setError(t('login.error'))
+        return
       }
-    } catch {
-      setError(t('login.error'))
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
+
 
   return (
     <div className="flex items-center justify-center min-h-[75vh] px-4 py-12">
       <div className="w-full max-w-md animate-fade-in-up">
-        {/* Decorative top */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-green to-green-dark flex items-center justify-center mx-auto mb-4 shadow-lg">
-            <span className="text-3xl">🥬</span>
-          </div>
-          <h2 className="text-2xl font-bold gradient-text" style={{fontFamily: "'Playfair Display', serif"}}>
+          <h2 className="text-2xl font-bold gradient-text">
             {isRegister ? t('login.registerTitle') : t('login.title')}
           </h2>
           <p className="text-muted text-sm mt-2">
@@ -82,6 +88,7 @@ function Login({ t, setUser }) {
           </p>
         </div>
 
+        {/* Page */}
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-border/30">
           {error && (
             <div className="mb-5 p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm text-center font-medium animate-slide-down">
@@ -89,8 +96,43 @@ function Login({ t, setUser }) {
             </div>
           )}
 
-          <form onSubmit={isRegister ? handleRegister : handleLogin} className="flex flex-col gap-5">
-            {isRegister && (
+          <form className="flex flex-col gap-5" onSubmit={handleLogin}>
+            {isRegister == false && (
+              <>
+                <div>
+                  <label className="block text-sm font-semibold text-text mb-1.5">{t('login.email')}</label>
+                  <input
+                    type="text"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    required
+                    placeholder="example@example.com"
+                    className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-text mb-1.5">{t('login.password')}</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    placeholder="********"
+                    className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3.5 rounded-full font-bold text-white bg-gradient-to-r from-green to-green-dark hover:shadow-lg transition-all cursor-pointer disabled:opacity-50 btn-shine text-base mt-2"
+                >
+                  {loading ? '...' : t('login.loginBtn')}
+                </button>
+              </>
+            )}
+          </form>
+
+          <form className="flex flex-col gap-5" onSubmit={handleRegister}>
+            {isRegister == true && (
               <>
                 <div>
                   <label className="block text-sm font-semibold text-text mb-1.5">{t('login.name')}</label>
@@ -113,40 +155,48 @@ function Login({ t, setUser }) {
                     className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
                   />
                 </div>
+                <div>
+                  <label className="block text-sm font-semibold text-text mb-1.5">{t('login.icon')}</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={e => setIcon(e.target.files[0])}
+                    className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-text mb-1.5">{t('login.email')}</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    required
+                    placeholder="example@mail.com"
+                    className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-text mb-1.5">{t('login.password')}</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    required
+                    placeholder="••••••••"
+                    className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3.5 rounded-full font-bold text-white bg-gradient-to-r from-green to-green-dark hover:shadow-lg transition-all cursor-pointer disabled:opacity-50 btn-shine text-base mt-2"
+                >
+                  {loading ? '...' : t('login.registerBtn')}
+                </button>
               </>
             )}
-
-            <div>
-              <label className="block text-sm font-semibold text-text mb-1.5">{t('login.email')}</label>
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                placeholder="example@mail.com"
-                className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-text mb-1.5">{t('login.password')}</label>
-              <input
-                type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 rounded-full font-bold text-white bg-gradient-to-r from-green to-green-dark hover:shadow-lg transition-all cursor-pointer disabled:opacity-50 btn-shine text-base mt-2"
-            >
-              {loading ? '...' : isRegister ? t('login.registerBtn') : t('login.loginBtn')}
-            </button>
           </form>
 
           <div className="relative my-6">

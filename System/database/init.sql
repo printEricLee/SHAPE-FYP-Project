@@ -5,7 +5,8 @@ CREATE TABLE users (
     user_id        SERIAL PRIMARY KEY,
     full_name      VARCHAR(150) NOT NULL,
     email          VARCHAR(255) NOT NULL UNIQUE,
-    password_hash  VARCHAR(255) NOT NULL,               -- store hashed passwords
+    password_hash  VARCHAR(255) NOT NULL,
+    icon           BYTEA,
     phone          VARCHAR(20),
     address_id     INT,
     role           VARCHAR(20) NOT NULL DEFAULT 'customer'
@@ -23,7 +24,7 @@ CREATE TABLE addresses (
     street     VARCHAR(200) NOT NULL,
     city       VARCHAR(100) NOT NULL,
     state      VARCHAR(100),
-    zip_code   VARCHAR(20),
+    postal_code   VARCHAR(20),
     country    VARCHAR(100) NOT NULL DEFAULT 'Country',
     user_id    INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE
 );
