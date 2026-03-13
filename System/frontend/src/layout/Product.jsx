@@ -1,7 +1,8 @@
-import { useState, useEffect, use } from 'react'
+import { useState, useEffect } from 'react'
 import Recipe from './Recipe'
+import AddItem from './AddItem'
 
-function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStatusFilter, match, setMatch }) {
+function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStatusFilter, match, setMatch, user }) {
 
   const categoryMap = { leafy: 1, root: 2, fruit: 3 }
 
@@ -61,7 +62,7 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
 
   // product type
   const [data, setData] = useState([]);
-  useEffect(() => {
+  const fetchProducts = () => {
     fetch('/api/products')
       .then(response => response.json())
       .then(json => {
@@ -72,6 +73,10 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
         }
       })
       .catch(error => console.error('抓取數據時出錯：', error));
+  }
+
+  useEffect(() => {
+    fetchProducts()
   }, []);
 
   const handleAddToCart = (p) => {
@@ -178,8 +183,9 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
           ))}
         </div>
       </div>
+
       <Recipe match={match} setMatch={setMatch} data={data} lang={lang} t={t} />
-      {/* <AddItem onProductAdded={(newProduct) => setData(prev => [...prev, newProduct])} user={user} /> */}
+      
     </div>
   )
 

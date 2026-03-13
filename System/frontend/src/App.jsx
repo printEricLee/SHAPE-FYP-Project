@@ -60,7 +60,7 @@ function App() {
         <Route path="/product" element={<Product t={t} fontSize={fontSize} lang={lang}
           cart={cart} setCart={setCart} searchTerm={searchTerm}
           statusFilter={statusFilter} setStatusFilter={setStatusFilter}
-          match={match} setMatch={setMatch} />} />
+          match={match} setMatch={setMatch} user={user} />} />
         <Route path="/cart" element={<Cart t={t} lang={lang} cart={cart} setCart={setCart} />} />
         <Route path="/checkout" element={<Checkout t={t} lang={lang} cart={cart} setCart={setCart} user={user} />} />
         <Route path="/login" element={<Login t={t} setUser={setUser} />} />

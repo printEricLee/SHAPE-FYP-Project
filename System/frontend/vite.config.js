@@ -11,10 +11,10 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true
       },
-      '/ai': {
+      '/ollama': {
         target: 'http://localhost:11434',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/ai/, '')
+        rewrite: (path) => path.replace(/^\/ollama/, '')
       }
     }
   }

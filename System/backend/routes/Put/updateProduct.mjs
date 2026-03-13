@@ -8,7 +8,7 @@ function updateProduct(server, conn, message) {
             return;
         }
 
-        const { category_id, sku, name_en, name_tc, name_sc, description_en, description_tc, description_sc, price, stock_quantity, unit_en, unit_tc, unit_sc, image_url, organic_certified, is_available } = req.body || {};
+        const { category_id, sku, name_en, name_tc, name_sc, description_en, description_tc, description_sc, price, stock_quantity, unit_en, unit_tc, unit_sc, image_url, organic_certified, is_available, created_by } = req.body || {};
         const sql = `UPDATE products SET
                      category_id = COALESCE($1, category_id),
                      sku = COALESCE($2, sku),
@@ -26,10 +26,11 @@ function updateProduct(server, conn, message) {
                      image_url = COALESCE($14, image_url),
                      organic_certified = COALESCE($15, organic_certified),
                      is_available = COALESCE($16, is_available),
+                     created_by = COALESCE((SELECT user_id FROM users WHERE user_id = $17), created_by),
                      updated_at = CURRENT_TIMESTAMP
-                     WHERE product_id = $17
+                     WHERE product_id = $18
                      RETURNING *;`;
-        conn.query(sql, [category_id, sku, name_en, name_tc, name_sc, description_en, description_tc, description_sc, price, stock_quantity, unit_en, unit_tc, unit_sc, image_url, organic_certified, is_available, id], (err, result) => {
+        conn.query(sql, [category_id, sku, name_en, name_tc, name_sc, description_en, description_tc, description_sc, price, stock_quantity, unit_en, unit_tc, unit_sc, image_url, organic_certified, is_available, created_by, id], (err, result) => {
             if (err) {
                 res.send(message('error', 400, 'Database update error: ' + err.message));
                 res.end();

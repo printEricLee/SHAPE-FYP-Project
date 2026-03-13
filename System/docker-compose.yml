@@ -9,7 +9,6 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./images:/images
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -31,6 +30,7 @@ services:
       - "8080:8080"
     volumes:
       - /app/node_modules
+      - ./images:/app/images
     depends_on:
       postgres:
         condition: service_healthy
@@ -44,7 +44,7 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/ollama
-    entrypoint: /bin/sh -c "ollama serve & sleep 5 && ollama pull gemma:2b && tail -f /dev/null"
+    entrypoint: /bin/sh -c "ollama serve & sleep 5 && ollama pull ${MODEL_NAME} && tail -f /dev/null"
     networks:
       - local-network
 

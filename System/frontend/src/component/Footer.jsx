@@ -19,13 +19,13 @@ function Footer({ t, lang, setLang }) {
             <p className="text-sm text-gray-500 leading-relaxed mb-4">
               Fresh organic produce from local Hong Kong farms, delivered to your doorstep.
             </p>
-            <div className="flex gap-3">
+            {/* <div className="flex gap-3">
               {['FB', 'IG', 'YT', 'LI'].map(s => (
                 <a key={s} href="#" className="w-9 h-9 rounded-full bg-white/10 hover:bg-green/30 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-green transition-all">
                   {s}
                 </a>
               ))}
-            </div>
+            </div> */}
           </div>
 
           {/* Links */}
@@ -41,7 +41,7 @@ function Footer({ t, lang, setLang }) {
 
           {/* Settings */}
           <div>
-            <h3 className="text-green font-bold text-sm uppercase tracking-wider mb-4">Settings</h3>
+            <h3 className="text-green font-bold text-sm uppercase tracking-wider mb-4">{t('footer.settings')}</h3>
             <a href="#" className="text-gray-400 text-sm hover:text-green transition-colors block mb-4" onClick={(e) => { e.preventDefault(); navigate('/fontsize'); }}>
               ⚙ {t('footer.fontsize')}
             </a>

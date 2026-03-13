@@ -40,7 +40,7 @@ function Login({ t, setUser }) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    console.log("Registering user with:", { fullName, email, password, phone, role, icon })
+    console.log("Registering user with:", { fullName, email, password, phone, role: 'customer', icon })
     try {
       const res = await fetch('/api/users', {
         method: 'POST',
@@ -51,8 +51,8 @@ function Login({ t, setUser }) {
             email: email,
             password_hash: password,
             phone: phone,
-            role: role || 'customer',
-            icon: icon ? URL.createObjectURL(icon) : null
+            role: 'customer',
+            icon: icon
           }
         )
       })
@@ -60,10 +60,10 @@ function Login({ t, setUser }) {
       console.log("Server Response:", json);
       if (json.status === 'success') {
         const user = json.data
-        localStorage.setItem('user', JSON.stringify(user))
-        setUser(user)
+        // localStorage.setItem('user', JSON.stringify(user))
+        // window.location.reload();
         navigate('/login', setIsRegister(false))
-      } else if (json.err_message == 'Database insert error: duplicate key value violates unique constraint "users_email_key"') {
+      } else if (json.err_message == 'The user could not be created.') {
         setError(t('login.duplicateEmail'))
         return
       } else {
@@ -187,7 +187,19 @@ function Login({ t, setUser }) {
                     className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
                   />
                 </div>
-
+                <div>
+                  <label className="block text-sm font-semibold text-text mb-1.5">{t('login.role')}</label>
+                  <select
+                    value={role}
+                    onChange={e => setRole(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-border/70 bg-bg/40 focus:outline-none focus:border-green focus:bg-white focus:ring-2 focus:ring-green/20 transition-all"
+                  disabled
+                  >
+                    <option value="customer">{t('login.role.customer')}</option>
+                    <option value="farmer">{t('login.role.farmer')}</option>
+                    <option value="admin">{t('login.role.admin')}</option>
+                  </select>
+                </div>
                 <button
                   type="submit"
                   disabled={loading}

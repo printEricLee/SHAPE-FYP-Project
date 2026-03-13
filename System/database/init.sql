@@ -6,7 +6,7 @@ CREATE TABLE users (
     full_name      VARCHAR(150) NOT NULL,
     email          VARCHAR(255) NOT NULL UNIQUE,
     password_hash  VARCHAR(255) NOT NULL,
-    icon           BYTEA,
+    icon           VARCHAR(255),
     phone          VARCHAR(20),
     address_id     INT,
     role           VARCHAR(20) NOT NULL DEFAULT 'customer'
@@ -48,7 +48,6 @@ CREATE TABLE categories (
 CREATE TABLE products (
     product_id        SERIAL PRIMARY KEY,
     category_id       INT NOT NULL REFERENCES categories(category_id),
-    sku               VARCHAR(50) UNIQUE,
     name_en           VARCHAR(255) NOT NULL,
     name_tc           VARCHAR(255),
     name_sc           VARCHAR(255),
@@ -56,14 +55,13 @@ CREATE TABLE products (
     description_tc    TEXT,
     description_sc    TEXT,
     price             NUMERIC(10,2) NOT NULL CHECK (price >= 0),
-    unit_en           VARCHAR(20) NOT NULL CHECK (unit_en IN ('kg','bunch','piece')),
-    unit_tc           VARCHAR(20),
-    unit_sc           VARCHAR(20),
+    unit              VARCHAR(20) NOT NULL CHECK (unit IN ('kg','bunch','piece')),
     stock_quantity    NUMERIC(10,2) NOT NULL DEFAULT 0
                      CHECK (stock_quantity >= 0),
     organic_certified BOOLEAN NOT NULL DEFAULT FALSE,
     is_available      BOOLEAN NOT NULL DEFAULT TRUE,
     image_url         VARCHAR(500),
+    created_by        INT REFERENCES users(user_id),
     created_at        TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at        TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -165,6 +163,16 @@ CREATE INDEX idx_products_category    ON products(category_id);
 \i /docker-entrypoint-initdb.d/test_data/payments.sql
 \i /docker-entrypoint-initdb.d/test_data/delivery.sql
 \i /docker-entrypoint-initdb.d/test_data/reviews.sql
+
+SELECT setval(pg_get_serial_sequence('users', 'user_id'), COALESCE((SELECT MAX(user_id) FROM users), 1));
+SELECT setval(pg_get_serial_sequence('addresses', 'address_id'), COALESCE((SELECT MAX(address_id) FROM addresses), 1));
+SELECT setval(pg_get_serial_sequence('categories', 'category_id'), COALESCE((SELECT MAX(category_id) FROM categories), 1));
+SELECT setval(pg_get_serial_sequence('products', 'product_id'), COALESCE((SELECT MAX(product_id) FROM products), 1));
+SELECT setval(pg_get_serial_sequence('orders', 'order_id'), COALESCE((SELECT MAX(order_id) FROM orders), 1));
+SELECT setval(pg_get_serial_sequence('order_items', 'order_item_id'), COALESCE((SELECT MAX(order_item_id) FROM order_items), 1));
+SELECT setval(pg_get_serial_sequence('payments', 'payment_id'), COALESCE((SELECT MAX(payment_id) FROM payments), 1));
+SELECT setval(pg_get_serial_sequence('deliveries', 'delivery_id'), COALESCE((SELECT MAX(delivery_id) FROM deliveries), 1));
+SELECT setval(pg_get_serial_sequence('reviews', 'review_id'), COALESCE((SELECT MAX(review_id) FROM reviews), 1));
 
 -- ==========================================================
 -- Database initialization complete!
