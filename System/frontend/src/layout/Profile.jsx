@@ -49,7 +49,7 @@ function Profile({ t, user, setUser }) {
                 }
                 if (revJson.status === 'success' && Array.isArray(revJson.data)) {
                     const myr = revJson.data.filter(r => Number(r.customer_id) === Number(user.user_id) || Number(r.user_id) === Number(user.user_id))
-                    setUserReviews(myr.sort((a,b)=> new Date(b.review_date)-new Date(a.review_date)))
+                    setUserReviews(myr.sort((a, b) => new Date(b.review_date) - new Date(a.review_date)))
                 }
             })
             .catch(err => console.error('Failed to fetch products/reviews:', err))
@@ -174,7 +174,7 @@ function Profile({ t, user, setUser }) {
                 <div className="pt-14 pb-8 px-8">
                     <div className="flex items-start justify-between mb-6 max-sm:flex-col max-sm:gap-4">
                         <div>
-                            <h1 className="text-2xl font-bold text-text" style={{fontFamily: "'Playfair Display', serif"}}>{user.full_name}</h1>
+                            <h1 className="text-2xl font-bold text-text" style={{ fontFamily: "'Playfair Display', serif" }}>{user.full_name}</h1>
                             <p className="text-muted text-sm mt-1 flex items-center gap-2">
                                 <span className="bg-green-light text-green-dark px-2.5 py-0.5 rounded-full text-xs font-bold uppercase">
                                     {t(`profile.role.${user.role}`)}
@@ -214,57 +214,58 @@ function Profile({ t, user, setUser }) {
             </div>
 
             {/* My Products (uploaded by this user) */}
-            <div className="mt-8 bg-white rounded-2xl shadow-sm p-6 border border-border/20">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-bold">My Products</h2>
+            {(user.role === 'farmer' || user.role === 'admin') &&
+                <div className="mt-8 bg-white rounded-2xl shadow-sm p-6 border border-border/20">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-bold">{t('profile.myProducts')}</h2>
                         <div className="flex items-center gap-2">
-                        <AddItem t={t} onProductAdded={refreshProducts} user={user} />
+                            <AddItem t={t} onProductAdded={refreshProducts} user={user} />
+                        </div>
                     </div>
-                </div>
 
-                {prodLoading ? (
-                    <p className="text-center text-muted py-6">Loading products...</p>
-                ) : userProducts.length === 0 ? (
-                    <p className="text-center text-muted py-6">You have not uploaded any products yet.</p>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="text-left text-xs text-muted border-b border-border/40">
-                                    <th className="py-2">Name</th>
-                                    <th className="py-2">Uploader</th>
-                                    <th className="py-2">Price</th>
-                                    <th className="py-2">Stock</th>
-                                    <th className="py-2">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {userProducts.map(p => (
-                                    <tr key={p.product_id || p.id} className="border-b border-border/30">
-                                        <td className="py-2">{p.name_en || p.name || 'Unnamed'}</td>
-                                        <td className="py-2">{p.uploader_name || user.full_name || '-'}</td>
-                                        <td className="py-2">{p.price ?? '-'}</td>
-                                        <td className="py-2">{p.stock_quantity ?? '-'}</td>
-                                        <td className="py-2">
-                                            <div className="flex gap-2">
-                                                <button onClick={() => openProdEditor(p)} className="px-3 py-1.5 bg-green text-white rounded-lg text-xs font-semibold hover:bg-green-dark transition-colors cursor-pointer">Edit</button>
-                                                <button onClick={() => handleProdDelete(p.product_id || p.id)} className="px-2 py-1 bg-red-600 text-white rounded-md text-xs">Delete</button>
-                                            </div>
-                                        </td>
+                    {prodLoading ? (
+                        <p className="text-center text-muted py-6">{t('profile.loadingProducts')}</p>
+                    ) : userProducts.length === 0 ? (
+                        <p className="text-center text-muted py-6">{t('profile.noProducts')}</p>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="text-left text-xs text-muted border-b border-border/40">
+                                        <th className="py-2">{t('profile.productName')}</th>
+                                        <th className="py-2">{t('profile.uploader')}</th>
+                                        <th className="py-2">{t('profile.price')}</th>
+                                        <th className="py-2">{t('profile.stock')}</th>
+                                        <th className="py-2">{t('profile.actions')}</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </div>
+                                </thead>
+                                <tbody>
+                                    {userProducts.map(p => (
+                                        <tr key={p.product_id || p.id} className="border-b border-border/30">
+                                            <td className="py-2">{p.name_en || p.name || 'Unnamed'}</td>
+                                            <td className="py-2">{p.uploader_name || user.full_name || '-'}</td>
+                                            <td className="py-2">{p.price ?? '-'}</td>
+                                            <td className="py-2">{p.stock_quantity ?? '-'}</td>
+                                            <td className="py-2">
+                                                <div className="flex gap-2">
+                                                    <button onClick={() => openProdEditor(p)} className="px-3 py-1.5 bg-green text-white rounded-lg text-xs font-semibold hover:bg-green-dark transition-colors cursor-pointer">{t('profile.edit')}</button>
+                                                    <button onClick={() => handleProdDelete(p.product_id || p.id)} className="px-2 py-1 bg-red-600 text-white rounded-md text-xs">{t('profile.delete')}</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>}
 
             {/* Product editor modal */}
             {prodModalOpen && (
                 <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center" onClick={closeProdEditor}>
                     <div className="w-96 max-h-[80vh] bg-white rounded-2xl shadow-2xl border border-border/50 flex flex-col animate-fade-in" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-between p-4 border-b border-border/40">
-                            <h3 className="font-bold text-lg gradient-text">{editingProd ? 'Edit Product' : 'Add Product'}</h3>
+                            <h3 className="font-bold text-lg gradient-text">{editingProd ? t('profile.editProduct') : t('profile.addProduct')}</h3>
                             <button onClick={closeProdEditor} className="text-muted hover:text-text text-xl cursor-pointer">✕</button>
                         </div>
 
@@ -366,27 +367,27 @@ function Profile({ t, user, setUser }) {
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <label className="flex flex-col gap-1 font-medium">
-                                    Price
-                                    <input
-                                        value={prodForm.price}
-                                        onChange={e => setProdForm({ ...prodForm, price: e.target.value })}
-                                        type="number"
-                                        step="0.01"
-                                        min="0"
-                                        className="border border-border rounded-lg px-3 py-2 font-normal focus:outline-none focus:border-green focus:ring-2 focus:ring-green/20"
-                                        required
-                                    />
+                                        Price
+                                        <input
+                                            value={prodForm.price}
+                                            onChange={e => setProdForm({ ...prodForm, price: e.target.value })}
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            className="border border-border rounded-lg px-3 py-2 font-normal focus:outline-none focus:border-green focus:ring-2 focus:ring-green/20"
+                                            required
+                                        />
                                     </label>
                                     <label className="flex flex-col gap-1 font-medium">
-                                    Stock
-                                    <input
-                                        value={prodForm.stock_quantity}
-                                        onChange={e => setProdForm({ ...prodForm, stock_quantity: e.target.value })}
-                                        type="number"
-                                        step="1"
-                                        min="0"
-                                        className="border border-border rounded-lg px-3 py-2 font-normal focus:outline-none focus:border-green focus:ring-2 focus:ring-green/20"
-                                    />
+                                        Stock
+                                        <input
+                                            value={prodForm.stock_quantity}
+                                            onChange={e => setProdForm({ ...prodForm, stock_quantity: e.target.value })}
+                                            type="number"
+                                            step="1"
+                                            min="0"
+                                            className="border border-border rounded-lg px-3 py-2 font-normal focus:outline-none focus:border-green focus:ring-2 focus:ring-green/20"
+                                        />
                                     </label>
                                 </div>
 
@@ -418,14 +419,14 @@ function Profile({ t, user, setUser }) {
             {/* My Reviews (written by this user) */}
             <div className="mt-8 bg-white rounded-2xl shadow-sm p-6 border border-border/20">
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-bold">My Reviews</h2>
-                    <div className="text-sm text-muted">{userReviews.length} reviews</div>
+                    <h2 className="text-lg font-bold">{t('profile.myReviews')}</h2>
+                    <div className="text-sm text-muted">{userReviews.length} {t('profile.reviews')}</div>
                 </div>
 
                 {prodLoading ? (
-                    <p className="text-center text-muted py-6">Loading reviews...</p>
+                    <p className="text-center text-muted py-6">{t('profile.loadingReviews')}</p>
                 ) : userReviews.length === 0 ? (
-                    <p className="text-center text-muted py-6">You haven't written any reviews yet.</p>
+                    <p className="text-center text-muted py-6">{t('profile.noReviews')}</p>
                 ) : (
                     <div className="flex flex-col gap-4">
                         {userReviews.map(r => (
@@ -434,7 +435,7 @@ function Profile({ t, user, setUser }) {
                                     <div className="font-semibold">{r.product_name || `Product #${r.product_id}`}</div>
                                     <div className="text-sm text-muted">{new Date(r.review_date).toLocaleDateString()}</div>
                                 </div>
-                                <div className="text-sm mb-2">{Array.from({length:5}).map((_,i)=>(<span key={i} className={i < r.rating ? 'text-yellow-400' : 'text-gray-300'}>★</span>))}</div>
+                                <div className="text-sm mb-2">{Array.from({ length: 5 }).map((_, i) => (<span key={i} className={i < r.rating ? 'text-yellow-400' : 'text-gray-300'}>★</span>))}</div>
                                 {r.comment && <p className="text-sm text-muted">{r.comment}</p>}
                             </div>
                         ))}

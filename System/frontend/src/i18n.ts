@@ -246,7 +246,25 @@ const translations: any = {
     'recipe.loadingBtn': 'Finding...',
     'recipe.closeBtn': 'Close',
     'recipe.errorNoService': 'Error: Cannot connect to Ollama. Check if the service is running.',
-    'recipe.errorRequest': 'Error: Recipe request failed.'
+    'recipe.errorRequest': 'Error: Recipe request failed.',
+
+    'profile.myProducts': 'My Products',
+    'profile.loadingProducts': 'Loading products...',
+    'profile.noProducts': 'You have not uploaded any products yet.',
+    'profile.productName': 'Name',
+    'profile.uploader': 'Uploader',
+    'profile.price': 'Price',
+    'profile.stock': 'Stock',
+    'profile.actions': 'Actions',
+    'profile.editProduct': 'Edit Product',
+    'profile.addProduct': 'Add Product',
+    'profile.edit': 'Edit',
+    'profile.delete': 'Delete',
+    'profile.myReviews': 'My Reviews',
+    'profile.loadingReviews': 'Loading reviews...',
+    'profile.noReviews': 'You have not written any reviews yet.',
+    'profile.reviews': 'reviews',
+
   },
   tc: {
     'nav.products': '商品',
@@ -493,7 +511,25 @@ const translations: any = {
     'recipe.loadingBtn': '尋找中...',
     'recipe.closeBtn': '關閉',
     'recipe.errorNoService': '錯誤：無法連接 Ollama，請檢查服務是否正在執行。',
-    'recipe.errorRequest': '錯誤：食譜請求失敗。'
+    'recipe.errorRequest': '錯誤：食譜請求失敗。',
+
+    'profile.myProducts': '我的商品',
+    'profile.loadingProducts': '載入商品中...',
+    'profile.noProducts': '你尚未上傳任何商品。',
+    'profile.productName': '商品名稱',
+    'profile.uploader': '上傳者',
+    'profile.price': '價格',
+    'profile.stock': '庫存',
+    'profile.actions': '操作',
+    'profile.editProduct': '編輯商品',
+    'profile.addProduct': '新增商品',
+    'profile.edit': '編輯',
+    'profile.delete': '刪除',
+    'profile.myReviews': '我的評價',
+    'profile.loadingReviews': '載入評價中...',
+    'profile.noReviews': '你尚未撰寫任何評價。',
+    'profile.reviews': '條評價',
+
   },
   sc: {
     'nav.home': '首页',
@@ -741,7 +777,25 @@ const translations: any = {
     'recipe.loadingBtn': '查找中...',
     'recipe.closeBtn': '关闭',
     'recipe.errorNoService': '错误：无法连接 Ollama，请检查服务是否正在运行。',
-    'recipe.errorRequest': '错误：食谱请求失败。'
+    'recipe.errorRequest': '错误：食谱请求失败。',
+
+    'profile.myProducts': '我的商品',
+    'profile.loadingProducts': '加载商品中...',
+    'profile.noProducts': '你还未上传任何商品。',
+    'profile.productName': '商品名称',
+    'profile.uploader': '上传者',
+    'profile.price': '价格',
+    'profile.stock': '库存',
+    'profile.actions': '操作',
+    'profile.editProduct': '编辑商品',
+    'profile.addProduct': '新增商品',
+    'profile.edit': '编辑',
+    'profile.delete': '删除',
+    'profile.myReviews': '我的评价',
+    'profile.loadingReviews': '加载评价中...',
+    'profile.noReviews': '你还未撰写任何评价。',
+    'profile.reviews': '条评价',
+
   }
 };
 
