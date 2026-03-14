@@ -44,6 +44,8 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/ollama
+    environment:
+      - OLLAMA_ORIGIN=*
     entrypoint: /bin/sh -c "ollama serve & sleep 5 && ollama pull ${MODEL_NAME} && tail -f /dev/null"
     networks:
       - local-network

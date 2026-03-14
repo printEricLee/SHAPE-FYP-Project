@@ -247,6 +247,10 @@ const translations: any = {
     'recipe.closeBtn': 'Close',
     'recipe.errorNoService': 'Error: Cannot connect to Ollama. Check if the service is running.',
     'recipe.errorRequest': 'Error: Recipe request failed.',
+    'recipe.errorParse': 'Error: Failed to parse recipe data.',
+    'recipe.noRecipes': 'No recipes found for the selected ingredients.',
+    'recipe.backBtn': 'Back',
+    'recipe.loading': 'Loading recipes...',
 
     'profile.myProducts': 'My Products',
     'profile.loadingProducts': 'Loading products...',
@@ -512,6 +516,10 @@ const translations: any = {
     'recipe.closeBtn': '關閉',
     'recipe.errorNoService': '錯誤：無法連接 Ollama，請檢查服務是否正在執行。',
     'recipe.errorRequest': '錯誤：食譜請求失敗。',
+    'recipe.errorParse': '錯誤：解析食譜資料失敗。',
+    'recipe.noRecipes': '未找到符合選擇食材的食譜。',
+    'recipe.backBtn': '返回',
+    'recipe.loading': '載入食譜中...',
 
     'profile.myProducts': '我的商品',
     'profile.loadingProducts': '載入商品中...',
@@ -778,6 +786,10 @@ const translations: any = {
     'recipe.closeBtn': '关闭',
     'recipe.errorNoService': '错误：无法连接 Ollama，请检查服务是否正在运行。',
     'recipe.errorRequest': '错误：食谱请求失败。',
+    'recipe.errorParse': '错误：解析食谱数据失败。',
+    'recipe.noRecipes': '未找到符合选择食材的食谱。',
+    'recipe.backBtn': '返回',
+    'recipe.loading': '加载食谱中...',
 
     'profile.myProducts': '我的商品',
     'profile.loadingProducts': '加载商品中...',

@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react'
+import { Ollama } from 'ollama/browser'
+
+const ollama = new Ollama({ host: 'http://127.0.0.1:11434' })
 
 function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
 
@@ -26,64 +29,63 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
     }
     const outputLanguage = languageMap[lang]
 
-    const MODEL = 'qwen3.5:2b'
-
+    const MODEL = 'llama3.2:1b'
+    
     async function askOllama(promptText, options = {}) {
-        const res = await fetch('/api/recipes/ask', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+        try {
+            const res = await ollama.chat({
                 model: MODEL,
-                prompt: promptText,
-                options
+                messages: [{ role: 'user', content: promptText }],
+                format: 'json',
+                stream: false,
+                options: {
+                    temperature: options.temperature ?? 0.3,
+                    num_predict: options.num_predict ?? 1500,
+                },
             })
-        })
-        const json = await res.json()
-        if (!res.ok || json.status !== 'success') {
-            throw new Error(json.err_message || 'Failed to connect to recipe service.')
+
+            let content = res.message.content;
+
+            // content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+            
+            if (content.includes('```')) {
+                content = content.replace(/```json|```/g, '').trim();
+            }
+
+            return JSON.parse(content)
+        } catch (err) {
+            console.error('Ollama 解析錯誤。原始內容:', err);
+            throw new Error('Invalid JSON format from model');
         }
-        if (json.data?.parsed) return json.data.parsed
-        if (json.data?.content) {
-            const matchJson = json.data.content.match(/\{[\s\S]*\}/)
-            if (matchJson) return JSON.parse(matchJson[0])
-        }
-        throw new Error('Unexpected response format.')
     }
-
-    const prompt = `You are a cooking assistant for a vegetable shopping app.
-                    Use ONLY ${outputLanguage} in your answer.
-                    Do not mix languages.
-                    Ingredients: ${ingredientNames}
-
-                    Return ONLY valid JSON with this exact shape:
-                    {"recipes":["Recipe name 1","Recipe name 2","Recipe name 3","Recipe name 4","Recipe name 5"]}
-
-                    Rules:
-                    1. Provide exactly 5 recipes.
-                    2. Return recipe names only, no steps.
-                    3. Keep each name short and practical.
-                    4. If ingredients are not enough, still suggest practical recipes.
-                    5. Translate ingredient names to ${outputLanguage}.
-                    6. No Markdown. No extra text outside JSON.`
 
     const askRecipe = async () => {
         setLoading(true)
         setResult(null)
         setRecipes([])
         setSelectedRecipe(null)
+
+        const recipePrompt = `You are a professional chef. 
+                                Use ONLY ${outputLanguage}.
+                                Ingredients: ${ingredientNames}
+                                Return ONLY a valid JSON object with this shape: {"recipes":["Recipe 1","Recipe 2","Recipe 3","Recipe 4","Recipe 5"]}
+                                Rules:  1. Exactly 5 recipes
+                                        2. Short names, no thinking process
+                                        3. No extra text.`
+
         try {
-            const parsed = await askOllama(prompt, {
-                temperature: 0.7,
-                num_predict: 80
-            })
-            if (parsed.recipes && Array.isArray(parsed.recipes)) {
-                setRecipes(parsed.recipes.map(name => ({ name })))
+            const parsed = await askOllama(recipePrompt, { temperature: 0.3, num_predict: 500 })
+            
+            const recipeList = parsed.recipes || parsed.recipe;
+            
+            if (recipeList && Array.isArray(recipeList)) {
+                setRecipes(recipeList.map(name => ({ name: typeof name === 'string' ? name : (name.name || "Unknown Recipe") })))
             } else {
-                setResult('Unexpected response format.')
+                setResult('Unexpected response format: Missing recipes array.')
             }
         } catch (e) {
             console.error('askRecipe error:', e)
-            setResult('Failed to fetch recipes. Please check if Ollama is running.')
+            setResult('Failed to fetch recipes. Please ensure Ollama is running and model is loaded.')
         } finally {
             setLoading(false)
         }
@@ -94,41 +96,29 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
         setLoadingSteps(true)
         setSelectedRecipe({ name: recipeName, steps: [] })
 
-        const stepPrompt = `You are a cooking assistant for a vegetable shopping app.
-                        Use ONLY ${outputLanguage} in your answer.
-                        Do not mix languages.
-                        Ingredients: ${ingredientNames}
+        const stepPrompt = `You are a chef. Use ONLY ${outputLanguage}.
                         Selected recipe: ${recipeName}
-
-                        Return ONLY valid JSON in this exact shape:
-                        {"name":"${recipeName}","steps":["Step 1","Step 2","Step 3"]}
-
-                        Rules:
-                        1. Basic Information: Include prep time, cook time, serving size, and difficulty level in the first step or as separate items in the steps array.
-                        2. Ingredient List: Please list precise weights or ratios (e.g., grams, ml, teaspoons).
-                        3. Detailed Steps:
-                            Use a numbered list and start each step with an action verb (e.g., Mince, Sauté, Whisk).
-                            Specify the required heat level (high, medium, low) and estimated duration for each step.
-                            Include key visual or olfactory cues (e.g., 'until onions are translucent,' 'until fragrant').
-                            Chef's Tips: Provide 2-3 professional suggestions to enhance flavor or prevent common mistakes.
-                        4. If ingredients are not enough, add one or two common ingredients.
-                        5. No Markdown. No extra text outside JSON.`
+                        Available Ingredients: ${ingredientNames}
+                        Return ONLY valid JSON: {"name":"${recipeName}","steps":["Step 1...","Step 2..."]}
+                        Rules:  1. Include prep time
+                                2. Detailed weights
+                                3. 3-5 cooking steps
+                                4. No thinking process.`
 
         try {
-            const parsed = await askOllama(stepPrompt, {
-                temperature: 0.7,
-                num_predict: 200
-            })
-            if (parsed.steps && Array.isArray(parsed.steps)) {
-                setSelectedRecipe({ name: parsed.name || recipeName, steps: parsed.steps })
+            const parsed = await askOllama(stepPrompt, { temperature: 0.3, num_predict: 1500 })
+            const steps = parsed.steps || parsed.instructions;
+            
+            if (steps && Array.isArray(steps)) {
+                setSelectedRecipe({ name: parsed.name || recipeName, steps: steps })
             } else {
+                setResult('Unexpected format for recipe steps.')
                 setSelectedRecipe(null)
-                setResult('Unexpected response format for steps.')
             }
         } catch (e) {
             console.error('askStep error:', e)
+            setResult('Failed to fetch recipe steps.')
             setSelectedRecipe(null)
-            setResult('Failed to fetch recipe steps. Please try again.')
         } finally {
             setLoadingSteps(false)
         }
@@ -175,10 +165,10 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                                 </div>
                                 <button
                                     className="w-full bg-green text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-green-dark transition-colors cursor-pointer disabled:opacity-50"
-                                    onClick={() => askRecipe()}
+                                    onClick={askRecipe}
                                     disabled={loading}
                                 >
-                                    {loading ? `${t('recipe.loadingBtn')}` : `${t('recipe.findBtn')}`}
+                                    {loading ? t('recipe.loadingBtn') : t('recipe.findBtn')}
                                 </button>
                             </>
                         )}
@@ -186,6 +176,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                 </div>
             )}
 
+            {/* Result */}
             {(result || recipes.length > 0 || selectedRecipe) && (
                 <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 w-96 max-h-[70vh] bg-white rounded-md shadow-2xl border border-border/50 flex flex-col animate-fade-in">
                     <div className="flex items-center justify-between p-4 border-b border-border/40">
@@ -202,8 +193,8 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                         >&times;</button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-4 text-sm whitespace-pre-wrap">
-                        {result && <p>{result}</p>}
+                    <div className="flex-1 overflow-y-auto p-4 text-sm">
+                        {result && <p className="text-red-500 bg-red-50 p-3 rounded-md">{result}</p>}
 
                         {!result && !selectedRecipe && recipes.length > 0 && (
                             <div className="space-y-2">
@@ -223,11 +214,14 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
 
                         {!result && selectedRecipe && (
                             loadingSteps ? (
-                                <p className="text-muted">{t('recipe.loadingSteps') || 'Loading recipe steps...'}</p>
+                                <div className="flex flex-col items-center py-10">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green mb-2"></div>
+                                    <p className="text-muted">{t('recipe.loadingSteps') || 'Loading recipe steps...'}</p>
+                                </div>
                             ) : selectedRecipe.steps.length > 0 ? (
-                                <ol className="list-decimal pl-5 space-y-2 whitespace-normal">
+                                <ol className="list-decimal pl-5 space-y-3 whitespace-normal">
                                     {selectedRecipe.steps.map((step, index) => (
-                                        <li key={`${selectedRecipe.name}-step-${index}`}>{step}</li>
+                                        <li key={`${selectedRecipe.name}-step-${index}`} className="leading-relaxed">{step}</li>
                                     ))}
                                 </ol>
                             ) : (
@@ -246,11 +240,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                                     {t('recipe.backBtn') || 'Back'}
                                 </button>
                                 <button
-                                    onClick={() => {
-                                        setResult(null)
-                                        setRecipes([])
-                                        setSelectedRecipe(null)
-                                    }}
+                                    onClick={() => { setResult(null); setRecipes([]); setSelectedRecipe(null); }}
                                     className="w-1/2 bg-green text-white py-2 rounded-xl font-semibold text-sm hover:bg-green-dark transition-colors cursor-pointer"
                                 >
                                     {t('recipe.closeBtn')}
@@ -258,11 +248,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                             </div>
                         ) : (
                             <button
-                                onClick={() => {
-                                    setResult(null)
-                                    setRecipes([])
-                                    setSelectedRecipe(null)
-                                }}
+                                onClick={() => { setResult(null); setRecipes([]); setSelectedRecipe(null); }}
                                 className="w-full bg-green text-white py-2 rounded-xl font-semibold text-sm hover:bg-green-dark transition-colors cursor-pointer"
                             >
                                 {t('recipe.closeBtn')}
