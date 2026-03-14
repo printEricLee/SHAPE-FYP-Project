@@ -1,12 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useRef, useEffect } from 'react'
 import { Ollama } from 'ollama/browser'
 
 const ollama = new Ollama({ host: 'http://127.0.0.1:11434' })
 
 function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
-
     const [open, setOpen] = useState(false)
-    const [result, setResult] = useState(null)
+    const [error, setError] = useState(null)
     const [recipes, setRecipes] = useState([])
     const [selectedRecipe, setSelectedRecipe] = useState(null)
     const [loading, setLoading] = useState(false)
@@ -27,10 +26,14 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
         tc: 'Traditional Chinese',
         sc: 'Simplified Chinese',
     }
-    const outputLanguage = languageMap[lang]
-
+    const outputLanguage = languageMap[lang] || 'English'
     const MODEL = 'llama3.2:1b'
-    
+
+    const cleanJsonResponse = (text) => {
+        const jsonMatch = text.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+        return jsonMatch ? jsonMatch[0] : text;
+    }
+
     async function askOllama(promptText, options = {}) {
         try {
             const res = await ollama.chat({
@@ -44,80 +47,76 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                 },
             })
 
-            let content = res.message.content;
-
-            // content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-            
-            if (content.includes('```')) {
-                content = content.replace(/```json|```/g, '').trim();
-            }
-
+            const content = cleanJsonResponse(res.message.content);
             return JSON.parse(content)
         } catch (err) {
-            console.error('Ollama 解析錯誤。原始內容:', err);
-            throw new Error('Invalid JSON format from model');
+            console.error('Ollama API Error:', err);
+            throw err;
         }
     }
 
     const askRecipe = async () => {
         setLoading(true)
-        setResult(null)
+        setError(null)
         setRecipes([])
         setSelectedRecipe(null)
 
-        const recipePrompt = `You are a professional chef. 
-                                Use ONLY ${outputLanguage}.
-                                Ingredients: ${ingredientNames}
-                                Return ONLY a valid JSON object with this shape: {"recipes":["Recipe 1","Recipe 2","Recipe 3","Recipe 4","Recipe 5"]}
-                                Rules:  1. Exactly 5 recipes
-                                        2. Short names, no thinking process
-                                        3. No extra text.`
+        const recipePrompt = `System: You are a professional chef who speaks ONLY ${outputLanguage}. Never use other languages.
+            Based on these ingredients: ${ingredientNames}, suggest 5 recipes.
+            Return ONLY a valid JSON object: {"recipes": ["Name 1", "Name 2", "Name 3", "Name 4", "Name 5"]}
+            Strict Rules: No markdown, no conversational text, exactly 5 names.`
 
         try {
-            const parsed = await askOllama(recipePrompt, { temperature: 0.3, num_predict: 500 })
-            
-            const recipeList = parsed.recipes || parsed.recipe;
-            
-            if (recipeList && Array.isArray(recipeList)) {
+            const parsed = await askOllama(recipePrompt, { temperature: 0.4 });
+            const recipeList = parsed.recipes || [];
+
+            if (Array.isArray(recipeList) && recipeList.length > 0) {
                 setRecipes(recipeList.map(name => ({ name: typeof name === 'string' ? name : (name.name || "Unknown Recipe") })))
             } else {
-                setResult('Unexpected response format: Missing recipes array.')
+                throw new Error('Invalid recipe list format');
             }
         } catch (e) {
-            console.error('askRecipe error:', e)
-            setResult('Failed to fetch recipes. Please ensure Ollama is running and model is loaded.')
+            setError(t('recipe.errorFetch') || 'Failed to generate recipes. Please check if Ollama is running.');
         } finally {
             setLoading(false)
         }
+
     }
 
     const askStep = async (recipe) => {
         const recipeName = recipe.name
         setLoadingSteps(true)
+        setError(null)
         setSelectedRecipe({ name: recipeName, steps: [] })
 
-        const stepPrompt = `You are a chef. Use ONLY ${outputLanguage}.
-                        Selected recipe: ${recipeName}
-                        Available Ingredients: ${ingredientNames}
-                        Return ONLY valid JSON: {"name":"${recipeName}","steps":["Step 1...","Step 2..."]}
-                        Rules:  1. Include prep time
-                                2. Detailed weights
-                                3. 3-5 cooking steps
-                                4. No thinking process.`
+        const stepPrompt = `You are a professional chef. 
+                            Language Constraint: Use ONLY ${outputLanguage} for EVERYTHING. 
+                            STRICT RULE: Do NOT use any English words in the steps.
+                            
+                            Recipe: ${recipeName}
+                            Ingredients: ${ingredientNames}
+                            
+                            Return ONLY valid JSON: {
+                                "name": "${recipeName}",
+                                "prep_time": "string",
+                                "steps": ["Step 1 in ${outputLanguage}", "Step 2 in ${outputLanguage}..."]
+                            }
+                            
+                            Final Reminder: All content must be in ${outputLanguage}. No English allowed.`
 
         try {
-            const parsed = await askOllama(stepPrompt, { temperature: 0.3, num_predict: 1500 })
-            const steps = parsed.steps || parsed.instructions;
-            
-            if (steps && Array.isArray(steps)) {
-                setSelectedRecipe({ name: parsed.name || recipeName, steps: steps })
+            const parsed = await askOllama(stepPrompt, { temperature: 0.2 });
+            if (parsed.steps && Array.isArray(parsed.steps)) {
+                setSelectedRecipe({
+                    name: parsed.name || recipeName,
+                    steps: parsed.steps,
+                    prepTime: parsed.prep_time
+                })
             } else {
-                setResult('Unexpected format for recipe steps.')
-                setSelectedRecipe(null)
+                throw new Error('Invalid steps format');
             }
         } catch (e) {
-            console.error('askStep error:', e)
-            setResult('Failed to fetch recipe steps.')
+            setError(t('recipe.errorSteps') || 'Failed to load cooking steps.');
             setSelectedRecipe(null)
         } finally {
             setLoadingSteps(false)
@@ -126,49 +125,50 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
 
     return (
         <>
+            {/* Floating Action Button */}
             <button
                 onClick={() => setOpen(!open)}
-                className="fixed bottom-6 right-6 z-50 bg-green text-white w-14 h-14 rounded-md shadow-lg flex items-center justify-center text-2xl cursor-pointer hover:bg-green-dark hover:scale-110 transition-all"
-                title="Recipe"
+                className="fixed bottom-6 right-6 z-50 bg-green text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl cursor-pointer hover:bg-green-dark hover:scale-110 transition-all"
             >
-                <img src='./cooking.png' alt="Recipe" className="w-9 h-9" />
+                <img src='./cooking.png' alt="Recipe" className="w-8 h-8" />
                 {match.length > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-md flex items-center justify-center font-bold">
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">
                         {match.length}
                     </span>
                 )}
             </button>
 
             {open && (
-                <div className="fixed bottom-24 right-6 z-50 w-80 max-h-[60vh] bg-white rounded-md shadow-2xl border border-border/50 flex flex-col animate-fade-in">
-                    <div className="flex items-center justify-between p-4 border-b border-border/40">
-                        <h3 className="font-bold text-lg">{t('recipe.panelTitle')}</h3>
-                        <button onClick={() => setOpen(false)} className="text-muted hover:text-text text-xl cursor-pointer">&times;</button>
+                <div className="fixed bottom-24 right-6 z-50 w-80 max-h-[60vh] bg-white rounded-xl shadow-2xl border border-border/50 flex flex-col animate-fade-in overflow-hidden">
+                    <div className="flex items-center justify-between p-4 border-b bg-gray-50">
+                        <h3 className="font-bold text-gray-800">{t('recipe.panelTitle')}</h3>
+                        <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-600">&times;</button>
                     </div>
 
                     <div className="flex-1 overflow-y-auto p-4">
                         {selectedProducts.length === 0 ? (
-                            <p className="text-muted text-sm text-center py-6">{t('recipe.selectHint')}</p>
+                            <p className="text-gray-400 text-sm text-center py-6">{t('recipe.selectHint')}</p>
                         ) : (
                             <>
-                                <p className="text-sm text-muted mb-3">{t('recipe.selectedLabel')}</p>
                                 <div className="flex flex-wrap gap-2 mb-4">
                                     {selectedProducts.map(p => (
-                                        <span key={p.product_id} className="inline-flex items-center gap-1 bg-green-light text-green-dark text-xs font-semibold px-3 py-1.5 rounded-md">
+                                        <span key={p.product_id} className="inline-flex items-center gap-1 bg-green-50 text-green-700 text-xs font-medium px-2.5 py-1 rounded-full border border-green-100">
                                             {getLocalizedName(p)}
-                                            <button
-                                                onClick={() => setMatch(prev => prev.filter(id => id !== p.product_id))}
-                                                className="ml-1 hover:text-red-500 cursor-pointer"
-                                            >&times;</button>
+                                            <button onClick={() => setMatch(prev => prev.filter(id => id !== p.product_id))} className="hover:text-red-500">&times;</button>
                                         </span>
                                     ))}
                                 </div>
                                 <button
-                                    className="w-full bg-green text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-green-dark transition-colors cursor-pointer disabled:opacity-50"
+                                    className="w-full bg-green text-white py-3 rounded-xl font-bold text-sm hover:bg-green-dark transition-all disabled:bg-gray-300 disabled:cursor-not-allowed"
                                     onClick={askRecipe}
                                     disabled={loading}
                                 >
-                                    {loading ? t('recipe.loadingBtn') : t('recipe.findBtn')}
+                                    {loading ? (
+                                        <span className="flex items-center justify-center gap-2">
+                                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                            {t('recipe.loadingBtn')}
+                                        </span>
+                                    ) : t('recipe.findBtn')}
                                 </button>
                             </>
                         )}
@@ -176,84 +176,89 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                 </div>
             )}
 
-            {/* Result */}
-            {(result || recipes.length > 0 || selectedRecipe) && (
-                <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 w-96 max-h-[70vh] bg-white rounded-md shadow-2xl border border-border/50 flex flex-col animate-fade-in">
-                    <div className="flex items-center justify-between p-4 border-b border-border/40">
-                        <h3 className="font-bold text-lg">
-                            {selectedRecipe ? selectedRecipe.name : t('recipe.modalTitle')}
-                        </h3>
-                        <button
-                            onClick={() => {
-                                setResult(null)
-                                setRecipes([])
-                                setSelectedRecipe(null)
-                            }}
-                            className="text-muted hover:text-text text-xl cursor-pointer"
-                        >&times;</button>
-                    </div>
+            {/* Result Modal */}
+            {(error || recipes.length > 0 || selectedRecipe) && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
+                    <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl flex flex-col max-h-[80vh] animate-scale-in">
+                        <div className="flex items-center justify-between p-5 border-b">
+                            <h3 className="font-bold text-xl text-gray-800">
+                                {selectedRecipe ? selectedRecipe.name : t('recipe.modalTitle')}
+                            </h3>
+                            <button onClick={() => { setError(null); setRecipes([]); setSelectedRecipe(null); }} className="text-2xl text-gray-400 hover:text-gray-600">&times;</button>
+                        </div>
 
-                    <div className="flex-1 overflow-y-auto p-4 text-sm">
-                        {result && <p className="text-red-500 bg-red-50 p-3 rounded-md">{result}</p>}
+                        <div className="flex-1 overflow-y-auto p-6">
+                            {error && <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm border border-red-100">{error}</div>}
 
-                        {!result && !selectedRecipe && recipes.length > 0 && (
-                            <div className="space-y-2">
-                                <p className="text-muted mb-2">{t('recipe.clickHint') || 'Click a recipe to view steps.'}</p>
-                                {recipes.map((recipe, index) => (
-                                    <button
-                                        key={`${recipe.name}-${index}`}
-                                        onClick={() => askStep(recipe)}
-                                        disabled={loadingSteps}
-                                        className="w-full text-left px-3 py-2 rounded-lg border border-border/40 hover:bg-green-light/40 transition-colors cursor-pointer disabled:opacity-50"
-                                    >
-                                        {index + 1}. {recipe.name}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-
-                        {!result && selectedRecipe && (
-                            loadingSteps ? (
-                                <div className="flex flex-col items-center py-10">
-                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green mb-2"></div>
-                                    <p className="text-muted">{t('recipe.loadingSteps') || 'Loading recipe steps...'}</p>
-                                </div>
-                            ) : selectedRecipe.steps.length > 0 ? (
-                                <ol className="list-decimal pl-5 space-y-3 whitespace-normal">
-                                    {selectedRecipe.steps.map((step, index) => (
-                                        <li key={`${selectedRecipe.name}-step-${index}`} className="leading-relaxed">{step}</li>
+                            {!error && !selectedRecipe && recipes.length > 0 && (
+                                <div className="grid gap-3">
+                                    <p className="text-gray-500 text-sm mb-2">{t('recipe.clickHint')}</p>
+                                    {recipes.map((recipe, index) => (
+                                        <button
+                                            key={index}
+                                            onClick={() => askStep(recipe)}
+                                            className="w-full text-left p-4 rounded-xl border border-gray-100 hover:border-green hover:bg-green-50 transition-all group"
+                                        >
+                                            <span className="font-medium text-gray-700 group-hover:text-green-700">{index + 1}. {recipe.name}</span>
+                                        </button>
                                     ))}
-                                </ol>
-                            ) : (
-                                <p className="text-muted">{t('recipe.noSteps') || 'No steps available.'}</p>
-                            )
-                        )}
-                    </div>
+                                    <button
+                                        onClick={askRecipe}
+                                        className="w-full mt-2 bg-yellow-400 text-white py-2 rounded-xl font-bold hover:bg-yellow-500 transition-all disabled:bg-gray-300 disabled:cursor-not-allowed"
+                                        disabled={loading}
+                                    >
+                                        {loading ? (
+                                            <span className="flex items-center justify-center gap-2">
+                                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                                {t('recipe.loadingBtn') || 'Loading...'}
+                                            </span>
+                                        ) : (t('recipe.retryBtn') || 'Retry')}
+                                    </button>
+                                </div>
+                            )}
 
-                    <div className="p-3 border-t border-border/40">
-                        {selectedRecipe ? (
-                            <div className="flex gap-2">
+                            {!error && selectedRecipe && (
+                                loadingSteps ? (
+                                    <div className="flex flex-col items-center py-12">
+                                        <div className="w-10 h-10 border-4 border-green/20 border-t-green rounded-full animate-spin mb-4" />
+                                        <p className="text-gray-500 animate-pulse">{t('recipe.loadingSteps')}</p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {selectedRecipe.prepTime && (
+                                            <div className="inline-block bg-orange-50 text-orange-700 text-xs font-bold px-3 py-1 rounded-md">
+                                                ⏱ {selectedRecipe.prepTime}
+                                            </div>
+                                        )}
+                                        <ol className="space-y-4">
+                                            {selectedRecipe.steps.map((step, index) => (
+                                                <li key={index} className="flex gap-4">
+                                                    <span className="flex-shrink-0 w-6 h-6 bg-green text-white rounded-full flex items-center justify-center text-xs font-bold">{index + 1}</span>
+                                                    <p className="text-gray-600 leading-relaxed">{step}</p>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </div>
+                                )
+                            )}
+                        </div>
+
+                        <div className="p-5 border-t bg-gray-50 rounded-b-2xl flex gap-3">
+                            {selectedRecipe && !loadingSteps && (
                                 <button
                                     onClick={() => setSelectedRecipe(null)}
-                                    className="w-1/2 bg-white border border-border/50 text-text py-2 rounded-xl font-semibold text-sm hover:bg-gray-50 transition-colors cursor-pointer"
+                                    className="flex-1 bg-white border border-gray-200 text-gray-600 py-3 rounded-xl font-bold hover:bg-gray-100 transition-all"
                                 >
                                     {t('recipe.backBtn') || 'Back'}
                                 </button>
-                                <button
-                                    onClick={() => { setResult(null); setRecipes([]); setSelectedRecipe(null); }}
-                                    className="w-1/2 bg-green text-white py-2 rounded-xl font-semibold text-sm hover:bg-green-dark transition-colors cursor-pointer"
-                                >
-                                    {t('recipe.closeBtn')}
-                                </button>
-                            </div>
-                        ) : (
+                            )}
                             <button
-                                onClick={() => { setResult(null); setRecipes([]); setSelectedRecipe(null); }}
-                                className="w-full bg-green text-white py-2 rounded-xl font-semibold text-sm hover:bg-green-dark transition-colors cursor-pointer"
+                                onClick={() => { setError(null); setRecipes([]); setSelectedRecipe(null); }}
+                                className="flex-1 bg-green text-white py-3 rounded-xl font-bold hover:bg-green-dark transition-all shadow-md shadow-green/20"
                             >
                                 {t('recipe.closeBtn')}
                             </button>
-                        )}
+                        </div>
                     </div>
                 </div>
             )}

@@ -250,7 +250,9 @@ const translations: any = {
     'recipe.errorParse': 'Error: Failed to parse recipe data.',
     'recipe.noRecipes': 'No recipes found for the selected ingredients.',
     'recipe.backBtn': 'Back',
-    'recipe.loading': 'Loading recipes...',
+    'recipe.loadingSteps': 'Loading recipe steps...',
+    'recipe.clickHint': 'Click on a product to find recipes that use it.',
+    'recipe.retryBtn': 'Retry',
 
     'profile.myProducts': 'My Products',
     'profile.loadingProducts': 'Loading products...',
@@ -519,7 +521,9 @@ const translations: any = {
     'recipe.errorParse': '錯誤：解析食譜資料失敗。',
     'recipe.noRecipes': '未找到符合選擇食材的食譜。',
     'recipe.backBtn': '返回',
-    'recipe.loading': '載入食譜中...',
+    'recipe.loadingSteps': '載入食譜步驟中...',
+    'recipe.clickHint': '點擊商品以尋找使用該商品的食譜。',
+    'recipe.retryBtn': '重試',
 
     'profile.myProducts': '我的商品',
     'profile.loadingProducts': '載入商品中...',
@@ -789,7 +793,9 @@ const translations: any = {
     'recipe.errorParse': '错误：解析食谱数据失败。',
     'recipe.noRecipes': '未找到符合选择食材的食谱。',
     'recipe.backBtn': '返回',
-    'recipe.loading': '加载食谱中...',
+    'recipe.loadingSteps': '加载食谱步骤中...',
+    'recipe.clickHint': '点击商品以查找使用该商品的食谱。',
+    'recipe.retryBtn': '重试',
 
     'profile.myProducts': '我的商品',
     'profile.loadingProducts': '加载商品中...',

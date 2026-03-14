@@ -109,7 +109,19 @@ function Profile({ t, user, setUser }) {
             })
         } else {
             setEditingProd(null)
-            setProdForm({ name_en: '', name_tc: '', name_sc: '', description_en: '', description_tc: '', description_sc: '', price: '', stock_quantity: '', unit_en: 'kg', category_id: 1, created_by: user.user_id })
+            setProdForm({
+                name_en: '',
+                name_tc: '',
+                name_sc: '',
+                description_en: '',
+                description_tc: '',
+                description_sc: '',
+                price: '',
+                stock_quantity: '',
+                unit_en: 'kg',
+                category_id: 1,
+                created_by: user.user_id
+            })
         }
         setProdModalOpen(true)
     }

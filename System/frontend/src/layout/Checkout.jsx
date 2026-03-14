@@ -26,14 +26,56 @@ function Checkout({ t, lang, cart, setCart, user }) {
   }
 
   const handlePlaceOrder = async () => {
-    setProcessing(true)
-    await new Promise(r => setTimeout(r, 2000))
-    const fakeId = Math.floor(100000 + Math.random() * 900000)
-    setOrderId(fakeId)
-    setStep(4)
-    setCart([])
-    setProcessing(false)
-  }
+    setProcessing(true);
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          customer_id: user?.user_id || null,
+          shipping_address_id: user?.address_id || null,
+          order_date: new Date().toISOString(),
+          status: 'pending',
+          total_amount: total,
+          notes: JSON.stringify({
+            shipping,
+            payment
+          })
+        }),
+      });
+
+      console.log('Order Request Payload:', {
+        customer_id: user?.user_id || null,
+        shipping_address_id: user?.address_id || null,
+        order_date: new Date().toISOString(),
+        status: 'pending',
+        total_amount: total,
+        notes: JSON.stringify({
+          shipping,
+          payment
+        })
+      });
+
+      const data = await res.json();
+      console.log('Order Response:', data);
+
+      if (res.ok && data.status === 'success') {
+        setOrderId(data.data.id || data.data.order_no);
+        setCart([]);
+        setStep(4);
+      } else {
+        alert(t('checkout.error') || 'Order failed: ' + (data.message || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Checkout Error:', error);
+      alert(t('checkout.networkError') || 'Network error, please try again later.');
+    } finally {
+      setProcessing(false);
+    }
+  };
 
   const steps = [
     { n: 1, label: t('checkout.stepShipping'), icon: '📍' },
@@ -52,11 +94,10 @@ function Checkout({ t, lang, cart, setCart, user }) {
           {steps.map((s, i) => (
             <div key={s.n} className="flex items-center gap-1">
               <div className="flex flex-col items-center gap-1.5">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
-                  step > s.n ? 'bg-green text-white shadow-md'
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${step > s.n ? 'bg-green text-white shadow-md'
                   : step === s.n ? 'bg-gradient-to-br from-green to-green-dark text-white shadow-lg scale-110'
-                  : 'bg-gray-100 text-muted'
-                }`}>
+                    : 'bg-gray-100 text-muted'
+                  }`}>
                   {step > s.n ? '✓' : s.icon}
                 </div>
                 <span className={`text-xs font-semibold max-sm:hidden transition-colors ${step >= s.n ? 'text-green-dark' : 'text-muted'}`}>{s.label}</span>
@@ -72,7 +113,7 @@ function Checkout({ t, lang, cart, setCart, user }) {
       {/* Step 1: Shipping */}
       {step === 1 && (
         <div className="bg-white rounded-2xl shadow-sm p-8 animate-fade-in-up border border-border/20">
-          <h2 className="text-xl font-bold gradient-text mb-7" style={{fontFamily: "'Playfair Display', serif"}}>{t('checkout.shippingTitle')}</h2>
+          <h2 className="text-xl font-bold gradient-text mb-7" style={{ fontFamily: "'Playfair Display', serif" }}>{t('checkout.shippingTitle')}</h2>
           <form onSubmit={e => { e.preventDefault(); setStep(2) }} className="flex flex-col gap-5">
             <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
               <div>
@@ -109,7 +150,7 @@ function Checkout({ t, lang, cart, setCart, user }) {
       {/* Step 2: Payment */}
       {step === 2 && (
         <div className="bg-white rounded-2xl shadow-sm p-8 animate-fade-in-up border border-border/20">
-          <h2 className="text-xl font-bold gradient-text mb-7" style={{fontFamily: "'Playfair Display', serif"}}>{t('checkout.paymentTitle')}</h2>
+          <h2 className="text-xl font-bold gradient-text mb-7" style={{ fontFamily: "'Playfair Display', serif" }}>{t('checkout.paymentTitle')}</h2>
 
           <div className="grid grid-cols-4 gap-3 mb-7 max-sm:grid-cols-2">
             {[
@@ -120,11 +161,10 @@ function Checkout({ t, lang, cart, setCart, user }) {
             ].map(m => (
               <button key={m.key}
                 onClick={() => setPayment({ ...payment, method: m.key })}
-                className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 cursor-pointer transition-all text-sm font-semibold ${
-                  payment.method === m.key
-                    ? 'border-green bg-green-light text-green-dark shadow-sm scale-[1.02]'
-                    : 'border-border/60 text-muted hover:border-green/40 hover:bg-bg/50'
-                }`}>
+                className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 cursor-pointer transition-all text-sm font-semibold ${payment.method === m.key
+                  ? 'border-green bg-green-light text-green-dark shadow-sm scale-[1.02]'
+                  : 'border-border/60 text-muted hover:border-green/40 hover:bg-bg/50'
+                  }`}>
                 <span className="text-2xl">{m.icon}</span>
                 {m.label}
               </button>
@@ -214,7 +254,7 @@ function Checkout({ t, lang, cart, setCart, user }) {
       {/* Step 3: Confirm */}
       {step === 3 && (
         <div className="bg-white rounded-2xl shadow-sm p-8 animate-fade-in-up border border-border/20">
-          <h2 className="text-xl font-bold gradient-text mb-7" style={{fontFamily: "'Playfair Display', serif"}}>{t('checkout.confirmTitle')}</h2>
+          <h2 className="text-xl font-bold gradient-text mb-7" style={{ fontFamily: "'Playfair Display', serif" }}>{t('checkout.confirmTitle')}</h2>
 
           <div className="mb-6 p-5 bg-bg/60 rounded-2xl border border-border/30">
             <h3 className="text-xs font-bold text-muted uppercase tracking-wider mb-3 flex items-center gap-2">📍 {t('checkout.stepShipping')}</h3>
@@ -282,7 +322,7 @@ function Checkout({ t, lang, cart, setCart, user }) {
           <div className="w-20 h-20 rounded-full bg-green-light flex items-center justify-center mx-auto mb-6">
             <span className="text-4xl">✅</span>
           </div>
-          <h2 className="text-3xl font-bold gradient-text mb-3" style={{fontFamily: "'Playfair Display', serif"}}>{t('checkout.successTitle')}</h2>
+          <h2 className="text-3xl font-bold gradient-text mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>{t('checkout.successTitle')}</h2>
           <p className="text-muted mb-2 text-lg">{t('checkout.successMsg')}</p>
           <p className="font-mono text-xl font-bold text-green-dark mb-10 bg-green-light/50 inline-block px-6 py-2 rounded-full">#{orderId}</p>
           <div className="flex justify-center gap-4">
