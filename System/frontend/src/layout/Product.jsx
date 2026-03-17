@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import Recipe from './Recipe'
-import AddItem from './AddItem'
 
 function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStatusFilter, match, setMatch, user }) {
 
@@ -11,6 +10,7 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
   useEffect(() => {
     setCategory(statusFilter)
   })
+  
   const [organicOnly, setOrganicOnly] = useState(false)
   const [addedId, setAddedId] = useState(null)
 
@@ -146,7 +146,6 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
                 <div className="text-sm text-muted mb-3 line-clamp-2">{p[`description_${lang}`]}</div>
 
                 <div className="flex flex-wrap gap-2 text-xs text-muted mb-4">
-                  <span className="bg-bg px-2.5 py-1 rounded-full">SKU: {p.sku || '—'}</span>
                   <span className="bg-bg px-2.5 py-1 rounded-full">{t('home.card.weight')}: {p.stock_quantity} {p[`unit_${lang}`] || p.unit_en}</span>
                 </div>
 

@@ -8,14 +8,14 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://backend:8080',
         changeOrigin: true
       },
-      '/ollama': {
-        target: 'http://localhost:11434',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/ollama/, '')
-      }
+      // '/ollama': {
+      //   target: 'http://localhost:11434',
+      //   changeOrigin: true,
+      //   rewrite: (path) => path.replace(/^\/ollama/, '')
+      // }
     }
   }
 })

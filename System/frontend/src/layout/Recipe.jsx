@@ -1,7 +1,4 @@
 import { useMemo, useState, useRef, useEffect } from 'react'
-import { Ollama } from 'ollama/browser'
-
-const ollama = new Ollama({ host: 'http://127.0.0.1:11434' })
 
 function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
     const [open, setOpen] = useState(false)
@@ -26,34 +23,8 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
         tc: 'Traditional Chinese',
         sc: 'Simplified Chinese',
     }
+
     const outputLanguage = languageMap[lang] || 'English'
-    const MODEL = 'llama3.2:1b'
-
-    const cleanJsonResponse = (text) => {
-        const jsonMatch = text.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
-        return jsonMatch ? jsonMatch[0] : text;
-    }
-
-    async function askOllama(promptText, options = {}) {
-        try {
-            const res = await ollama.chat({
-                model: MODEL,
-                messages: [{ role: 'user', content: promptText }],
-                format: 'json',
-                stream: false,
-                options: {
-                    temperature: options.temperature ?? 0.3,
-                    num_predict: options.num_predict ?? 1500,
-                },
-            })
-
-            const content = cleanJsonResponse(res.message.content);
-            return JSON.parse(content)
-        } catch (err) {
-            console.error('Ollama API Error:', err);
-            throw err;
-        }
-    }
 
     const askRecipe = async () => {
         setLoading(true)
@@ -61,14 +32,26 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
         setRecipes([])
         setSelectedRecipe(null)
 
-        const recipePrompt = `System: You are a professional chef who speaks ONLY ${outputLanguage}. Never use other languages.
-            Based on these ingredients: ${ingredientNames}, suggest 5 recipes.
-            Return ONLY a valid JSON object: {"recipes": ["Name 1", "Name 2", "Name 3", "Name 4", "Name 5"]}
+        const recipePrompt = `Return ONLY a valid JSON object: {"recipes": ["Name 1", "Name 2", "Name 3", "Name 4", "Name 5"]}
             Strict Rules: No markdown, no conversational text, exactly 5 names.`
 
+        const recipeSystemPrompt = `System: You are a professional chef who speaks ONLY ${outputLanguage}. Never use other languages.
+            Based on these ingredients: ${ingredientNames}, suggest 5 recipes.`
+
         try {
-            const parsed = await askOllama(recipePrompt, { temperature: 0.4 });
-            const recipeList = parsed.recipes || [];
+            const response = await fetch('/api/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(
+                    {
+                        promptText: recipePrompt,
+                        systemPrompt: recipeSystemPrompt,
+                        options: { num_predict: 1000 }
+                    }
+                )
+            });
+            const parsed = await response.json();
+            const recipeList = parsed.recipes;
 
             if (Array.isArray(recipeList) && recipeList.length > 0) {
                 setRecipes(recipeList.map(name => ({ name: typeof name === 'string' ? name : (name.name || "Unknown Recipe") })))
@@ -76,7 +59,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                 throw new Error('Invalid recipe list format');
             }
         } catch (e) {
-            setError(t('recipe.errorFetch') || 'Failed to generate recipes. Please check if Ollama is running.');
+            setError(t('recipe.errorFetch') || 'Failed to generate recipes. Please check if OpenAI is running.');
         } finally {
             setLoading(false)
         }
@@ -89,11 +72,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
         setError(null)
         setSelectedRecipe({ name: recipeName, steps: [] })
 
-        const stepPrompt = `You are a professional chef. 
-                            Language Constraint: Use ONLY ${outputLanguage} for EVERYTHING. 
-                            STRICT RULE: Do NOT use any English words in the steps.
-                            
-                            Recipe: ${recipeName}
+        const stepPrompt = `Recipe: ${recipeName}
                             Ingredients: ${ingredientNames}
                             
                             Return ONLY valid JSON: {
@@ -104,8 +83,23 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                             
                             Final Reminder: All content must be in ${outputLanguage}. No English allowed.`
 
+        const stepSystemPrompt = `You are a professional chef. 
+                            Language Constraint: Use ONLY ${outputLanguage} for EVERYTHING. 
+                            STRICT RULE: Do NOT use any English words in the steps..`;
+
         try {
-            const parsed = await askOllama(stepPrompt, { temperature: 0.2 });
+            const response = await fetch('/api/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(
+                    {
+                        promptText: stepPrompt,
+                        systemPrompt: stepSystemPrompt,
+                        options: { num_predict: 2000 }
+                    }
+                )
+            });
+            const parsed = await response.json();
             if (parsed.steps && Array.isArray(parsed.steps)) {
                 setSelectedRecipe({
                     name: parsed.name || recipeName,

@@ -4,9 +4,10 @@ import { setupGetRoutes } from './routes/getRoutes.mjs';
 import { setupPostRoutes } from './routes/postRoutes.mjs';
 import { setupPutRoutes } from './routes/putRoutes.mjs';
 import { setupDeleteRoutes } from './routes/deleteRoutes.mjs';
+import cors from 'cors';
 
 const app = express();
-app.use(express.json());
+app.use(express.json(), cors());
 
 const pool = new Pool({
     user: 'postgres',
