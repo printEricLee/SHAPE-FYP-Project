@@ -30,9 +30,10 @@ async function askModel(promptText, systemPrompt, options) {
             },
         })
         const content = completion.choices[0].message.content;
-        console.log('Raw response from OpenAI API:', '\n' + content);
+        const cleanedContent = cleanJsonResponse(content);
+        console.log('Result:', '\n' + '"' + cleanedContent + '"');
 
-        return JSON.parse(content)
+        return JSON.parse(cleanedContent)
 
     } catch (err) {
 

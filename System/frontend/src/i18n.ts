@@ -254,6 +254,9 @@ const translations: any = {
     'recipe.clickHint': 'Click on a product to find recipes that use it.',
     'recipe.retryBtn': 'Retry',
     'recipe.errorFetch': 'Failed to generate recipes. Please check if the service is running.',
+    'recipe.prepFoods': 'Prep Ingredients',
+    'recipe.ingredientsNeeded': 'Cook Ingredients',
+    'recipe.prepTime': 'Prep Time',
 
     'profile.myProducts': 'My Products',
     'profile.loadingProducts': 'Loading products...',
@@ -526,6 +529,9 @@ const translations: any = {
     'recipe.clickHint': '點擊商品以尋找使用該商品的食譜。',
     'recipe.retryBtn': '重試',
     'recipe.errorFetch': '生成食譜失敗，請檢查服務是否正在執行。',
+    'recipe.prepFoods': '準備食材',
+    'recipe.ingredientsNeeded': '烹飪食材',
+    'recipe.prepTime': '準備時間',
 
     'profile.myProducts': '我的商品',
     'profile.loadingProducts': '載入商品中...',
@@ -799,6 +805,9 @@ const translations: any = {
     'recipe.clickHint': '点击商品以查找使用该商品的食谱。',
     'recipe.retryBtn': '重试',
     'recipe.errorFetch': '生成食谱失败，请检查服务是否正在运行。',
+    'recipe.prepFoods': '准备食材',
+    'recipe.ingredientsNeeded': '烹饪食材',
+    'recipe.prepTime': '准备时间',
 
     'profile.myProducts': '我的商品',
     'profile.loadingProducts': '加载商品中...',

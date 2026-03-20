@@ -77,8 +77,14 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                             
                             Return ONLY valid JSON: {
                                 "name": "${recipeName}",
+                                "prep_foods": "string (list the food required for preparation, separated by commas; not the same as ingredients, but things like marinated chicken, chopped onions, etc.)",
+                                "ingredients_needed": "string (list the food the user needs to have on hand to cook this recipe, separated by commas; this can include the original ingredients plus any additional items needed for cooking, like oil, salt, etc.)",
                                 "prep_time": "string",
-                                "steps": ["Step 1 in ${outputLanguage}", "Step 2 in ${outputLanguage}..."]
+                                "steps": [
+                                    "Step 1 in ${outputLanguage}", 
+                                    "Step 2 in ${outputLanguage}...", 
+                                    "Step 3 in ${outputLanguage}..."
+                                ]
                             }
                             
                             Final Reminder: All content must be in ${outputLanguage}. No English allowed.`
@@ -104,7 +110,9 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                 setSelectedRecipe({
                     name: parsed.name || recipeName,
                     steps: parsed.steps,
-                    prepTime: parsed.prep_time
+                    prep_time: parsed.prep_time,
+                    ingredients_needed: parsed.ingredients_needed,
+                    prep_foods: parsed.prep_foods,
                 })
             } else {
                 throw new Error('Invalid steps format');
@@ -215,15 +223,29 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                                 loadingSteps ? (
                                     <div className="flex flex-col items-center py-12">
                                         <div className="w-10 h-10 border-4 border-green/20 border-t-green rounded-full animate-spin mb-4" />
-                                        <p className="text-gray-500 animate-pulse">{t('recipe.loadingSteps')}</p>
+                                        <p className="text-gray-500 animate-pulse"> {t('recipe.loadingSteps')} </p>
                                     </div>
                                 ) : (
                                     <div className="space-y-4">
-                                        {selectedRecipe.prepTime && (
-                                            <div className="inline-block bg-orange-50 text-orange-700 text-xs font-bold px-3 py-1 rounded-md">
-                                                ⏱ {selectedRecipe.prepTime}
+
+                                        {selectedRecipe.prep_foods && (
+                                            <div className="inline-block bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-md">
+                                                🥬 {t('recipe.prepFoods')}: {selectedRecipe.prep_foods}
                                             </div>
                                         )}
+
+                                        {selectedRecipe.ingredients_needed && (
+                                            <div className="inline-block bg-red-50 text-red-700 text-xs font-bold px-3 py-1 rounded-md">
+                                                🍳 {t('recipe.ingredientsNeeded')}: {selectedRecipe.ingredients_needed}
+                                            </div>
+                                        )}
+
+                                        {selectedRecipe.prep_time && (
+                                            <div className="inline-block bg-orange-50 text-orange-700 text-xs font-bold px-3 py-1 rounded-md">
+                                                ⏱ {t('recipe.prepTime')}: {selectedRecipe.prep_time}
+                                            </div>
+                                        )}
+
                                         <ol className="space-y-4">
                                             {selectedRecipe.steps.map((step, index) => (
                                                 <li key={index} className="flex gap-4">
