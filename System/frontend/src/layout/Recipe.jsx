@@ -33,7 +33,9 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
         setSelectedRecipe(null)
 
         const recipePrompt = `Return ONLY a valid JSON object: {"recipes": ["Name 1", "Name 2", "Name 3", "Name 4", "Name 5"]}
-            Strict Rules: No markdown, no conversational text, exactly 5 names.`
+            Strict Rules: No markdown, no conversational text, exactly 5 names. Follow the most famous recipes that can be made with these ingredients: ${ingredientNames}.
+            The recipes should be well-known and commonly cooked dishes that prominently feature the provided ingredients. 
+            Do NOT create obscure or uncommon recipes. The recipe names should be concise and recognizable.`
 
         const recipeSystemPrompt = `System: You are a professional chef who speaks ONLY ${outputLanguage}. Never use other languages.
             Based on these ingredients: ${ingredientNames}, suggest 5 recipes.`
@@ -81,17 +83,18 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                                 "ingredients_needed": "string (list the food the user needs to have on hand to cook this recipe, separated by commas; this can include the original ingredients plus any additional items needed for cooking, like oil, salt, etc.)",
                                 "prep_time": "string",
                                 "steps": [
-                                    "Step 1 in ${outputLanguage}", 
-                                    "Step 2 in ${outputLanguage}...", 
-                                    "Step 3 in ${outputLanguage}..."
-                                ]
-                            }
-                            
-                            Final Reminder: All content must be in ${outputLanguage}. No English allowed.`
+                                    "Step 1 (Keep it concise, under 20 words)", 
+                                    "Step 2 (Core actions only)..."
+                                    ]
+                                }
+                                Final Reminder: Keep each step concise and action-oriented. Max 20 words per step. Total max 6 steps.`
 
-        const stepSystemPrompt = `You are a professional chef. 
-                            Language Constraint: Use ONLY ${outputLanguage} for EVERYTHING. 
-                            STRICT RULE: Do NOT use any English words in the steps..`;
+        // const stepSystemPrompt = `You are a professional chef. 
+        //                     Language Constraint: Use ONLY ${outputLanguage} for EVERYTHING. 
+        //                     STRICT RULE: Do NOT use any English words in the steps..`;
+        const stepSystemPrompt = `Language Constraint: Use ONLY ${outputLanguage} for EVERYTHING.
+            You are a highly efficient minimalist chef. 
+            Your instructions must be extremely concise, focusing only on essential cooking actions with zero fluff.`;
 
         try {
             const response = await fetch('/api/ask', {
