@@ -2,7 +2,8 @@ function getProducts(server, conn, message) {
     // Get all products
     server.get('/api/products',
         (req, res) => {
-            const sql = `SELECT * FROM products;`;
+            const sql = `SELECT * FROM products
+                        ORDER BY product_id;`;
 
             conn.query(sql,
                 (err, result) => {

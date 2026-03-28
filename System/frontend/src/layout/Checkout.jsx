@@ -46,24 +46,25 @@ function Checkout({ t, lang, cart, setCart, user }) {
           })
         }),
       });
-
-      console.log('Order Request Payload:', {
-        customer_id: user?.user_id || null,
-        shipping_address_id: user?.address_id || null,
-        order_date: new Date().toISOString(),
-        status: 'pending',
-        total_amount: total,
-        notes: JSON.stringify({
-          shipping,
-          payment
-        })
-      });
-
       const data = await res.json();
-      console.log('Order Response:', data);
 
       if (res.ok && data.status === 'success') {
-        setOrderId(data.data.id || data.data.order_no);
+        const orderId = data.data.id || data.data.order_no;
+        // For each cart item, create order item and update stock
+        for (const item of cart) {
+          await fetch('/api/order_items/checkout', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              order_id: orderId,
+              product_id: item.product_id,
+              quantity: item.qty || 1,
+              unit_price: item.price
+            })
+          });
+        }
+        console.log('Order placed successfully, ID:', orderId);
+        setOrderId(orderId);
         setCart([]);
         setStep(4);
       } else {

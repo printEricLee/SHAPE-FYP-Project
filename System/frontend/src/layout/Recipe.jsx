@@ -184,7 +184,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
             {/* Result Modal */}
             {(error || recipes.length > 0 || selectedRecipe) && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
-                    <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl flex flex-col max-h-[80vh] animate-scale-in">
+                    <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
                         <div className="flex items-center justify-between p-5 border-b">
                             <h3 className="font-bold text-xl text-gray-800">
                                 {selectedRecipe ? selectedRecipe.name : t('recipe.modalTitle')}
@@ -232,19 +232,19 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                                     <div className="space-y-4">
 
                                         {selectedRecipe.prep_foods && (
-                                            <div className="inline-block bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-md">
+                                            <div className="inline-block bg-blue-50 text-blue-700 text-xl font-bold px-3 py-1 rounded-md">
                                                 🥬 {t('recipe.prepFoods')}: {selectedRecipe.prep_foods}
                                             </div>
                                         )}
 
                                         {selectedRecipe.ingredients_needed && (
-                                            <div className="inline-block bg-red-50 text-red-700 text-xs font-bold px-3 py-1 rounded-md">
+                                            <div className="inline-block bg-red-50 text-red-700 text-xl font-bold px-3 py-1 rounded-md">
                                                 🍳 {t('recipe.ingredientsNeeded')}: {selectedRecipe.ingredients_needed}
                                             </div>
                                         )}
 
                                         {selectedRecipe.prep_time && (
-                                            <div className="inline-block bg-orange-50 text-orange-700 text-xs font-bold px-3 py-1 rounded-md">
+                                            <div className="inline-block bg-orange-50 text-orange-700 text-xl font-bold px-3 py-1 rounded-md">
                                                 ⏱ {t('recipe.prepTime')}: {selectedRecipe.prep_time}
                                             </div>
                                         )}
@@ -253,7 +253,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                                             {selectedRecipe.steps.map((step, index) => (
                                                 <li key={index} className="flex gap-4">
                                                     <span className="flex-shrink-0 w-6 h-6 bg-green text-white rounded-full flex items-center justify-center text-xs font-bold">{index + 1}</span>
-                                                    <p className="text-gray-600 leading-relaxed">{step}</p>
+                                                    <p className="text-gray-600 leading-relaxed text-xl">{step}</p>
                                                 </li>
                                             ))}
                                         </ol>

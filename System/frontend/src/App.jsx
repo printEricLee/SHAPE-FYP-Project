@@ -57,7 +57,7 @@ function App() {
             setStatusFilter={setStatusFilter}
           />
         } />
-        <Route path="/product" element={<Product t={t} fontSize={fontSize} lang={lang}
+        <Route path="/product" element={<Product t={t} translations={translations} fontSize={fontSize} lang={lang}
           cart={cart} setCart={setCart} searchTerm={searchTerm}
           statusFilter={statusFilter} setStatusFilter={setStatusFilter}
           match={match} setMatch={setMatch} user={user} />} />

@@ -2,6 +2,17 @@ export type Lang = 'en' | 'tc' | 'sc';
 
 const translations: any = {
   en: {
+
+    'units': {
+      'kg': 'kg',
+      'g': 'g',
+      'lb': 'lb',
+      'oz': 'oz',
+      'piece': 'piece',
+      'bunch': 'bunch',
+      'box': 'box'
+    },
+
     'nav.products': 'Products',
     'nav.deals': 'Deals',
     'nav.support': 'Support',
@@ -13,6 +24,7 @@ const translations: any = {
     'nav.faq': 'FAQs',
     'lang.en': 'English',
     'lang.zh': '繁體中文',
+    'lang.sc': '简体中文',
     'footer.title': 'Help',
     'footer.contact': 'Contact Us',
     'VMO.name': 'Fresh Vegetable Operations Department',
@@ -41,7 +53,7 @@ const translations: any = {
     'home.filter.organic': 'Organic Only',
     'home.filter.lowStock': 'Low Stock',
     'home.card.origin': 'Origin',
-    'home.card.weight': 'Weight',
+    'home.card.quantity': 'Quantity',
     'home.card.eta': 'Est. Arrival',
     'home.card.addToCart': 'Add to Cart',
     'home.card.perUnit': 'per',
@@ -276,14 +288,26 @@ const translations: any = {
     'profile.reviews': 'reviews',
 
   },
+
   tc: {
+
+    'units': {
+      'kg': '公斤',
+      'g': '克',
+      'lb': '磅',
+      'oz': '盎司',
+      'piece': '件',
+      'bunch': '棵',
+      'box': '箱'
+    },
+
     'nav.products': '商品',
     'nav.deals': '優惠',
     'nav.support': '客服',
     'nav.product': '商品',
     'top.login': '登入',
     'top.logout': '登出',
-    'top.search': '搜尋蓔菜...',
+    'top.search': '搜尋蔬菜...',
     'top.cart': '購物車 (0)',
     'nav.story': '店舖介紹',
     'nav.faq': '常見問題',
@@ -317,7 +341,7 @@ const translations: any = {
     'home.filter.organic': '僅限有機',
     'home.filter.lowStock': '庫存低',
     'home.card.origin': '產地',
-    'home.card.weight': '重量',
+    'home.card.quantity': '數量',
     'home.card.eta': '預計到達',
     'home.card.addToCart': '加入購物車',
     'home.card.perUnit': '每',
@@ -552,6 +576,17 @@ const translations: any = {
 
   },
   sc: {
+
+    'units': {
+      'kg': '公斤',
+      'g': '克',
+      'lb': '磅',
+      'oz': '盎司',
+      'piece': '件',
+      'bunch': '棵',
+      'box': '箱'
+    },
+
     'nav.home': '首页',
     'nav.products': '商品',
     'nav.deals': '优惠',
@@ -593,7 +628,7 @@ const translations: any = {
     'home.filter.organic': '仅限有机',
     'home.filter.lowStock': '库存低',
     'home.card.origin': '产地',
-    'home.card.weight': '重量',
+    'home.card.quantity': '数量',
     'home.card.eta': '预计到达',
     'home.card.addToCart': '加入购物车',
     'home.card.perUnit': '每',
@@ -825,8 +860,7 @@ const translations: any = {
     'profile.loadingReviews': '加载评价中...',
     'profile.noReviews': '你还未撰写任何评价。',
     'profile.reviews': '条评价',
-
-  }
+  },
 };
 
 export { translations }

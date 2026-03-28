@@ -1,7 +1,7 @@
 function createProduct(server, conn, message) {
     server.post('/api/products', (req, res) => {
-        
-        const { name_en, name_tc, name_sc, description_en, 
+
+        const { name_en, name_tc, name_sc, description_en,
             description_tc, description_sc, price, category_id, stock_quantity, unit,
             image_url, organic_certified, is_available = true, created_by } = req.body || {};
 
@@ -32,19 +32,19 @@ function createProduct(server, conn, message) {
                 return;
             }
             const runInsert = (safeCreatedBy) => {
-                conn.query(sql, [ category_id, name_en, name_tc, name_sc, description_en, description_tc,
+                conn.query(sql, [category_id, name_en, name_tc, name_sc, description_en, description_tc,
                     description_sc, price, unit, stock_quantity, organic_certified, is_available, image_url,
                     safeCreatedBy], (err, result) => {
 
-                    if (err) {
-                        res.send(message('error', 400, 'Database insert error: ' + (err && err.message ? err.message : err)));
-                        res.end();
-                        return;
-                    }
+                        if (err) {
+                            res.send(message('error', 400, 'Database insert error: ' + (err && err.message ? err.message : err)));
+                            res.end();
+                            return;
+                        }
 
-                    res.send(message('success', 201, null, result.rows[0]));
-                    res.end();
-                });
+                        res.send(message('success', 201, null, result.rows[0]));
+                        res.end();
+                    });
             };
 
             if (requestedCreatedBy === null) {

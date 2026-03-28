@@ -6,7 +6,6 @@ CREATE TABLE users (
     full_name      VARCHAR(150) NOT NULL,
     email          VARCHAR(255) NOT NULL UNIQUE,
     password_hash  VARCHAR(255) NOT NULL,
-    icon           VARCHAR(255),
     phone          VARCHAR(20),
     address_id     INT,
     role           VARCHAR(20) NOT NULL DEFAULT 'customer'

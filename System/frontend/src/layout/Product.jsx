@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Recipe from './Recipe'
 
-function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStatusFilter, match, setMatch, user }) {
+function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStatusFilter, match, setMatch, user, translations}) {
 
   const categoryMap = { leafy: 1, root: 2, fruit: 3 }
 
@@ -10,7 +10,7 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
   useEffect(() => {
     setCategory(statusFilter)
   })
-  
+
   const [organicOnly, setOrganicOnly] = useState(false)
   const [addedId, setAddedId] = useState(null)
 
@@ -120,7 +120,7 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
         {/* Results count */}
         <div className="flex items-center justify-between mb-5 animate-fade-in">
           <p className="text-sm text-muted">
-            {filtered.length} {t('home.card.weight') ? 'products' : 'products'}
+            {lang === 'en' ? 'products' : t('home.card.quantity')}: {filtered.length}
           </p>
         </div>
 
@@ -146,7 +146,7 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
                 <div className="text-sm text-muted mb-3 line-clamp-2">{p[`description_${lang}`]}</div>
 
                 <div className="flex flex-wrap gap-2 text-xs text-muted mb-4">
-                  <span className="bg-bg px-2.5 py-1 rounded-full">{t('home.card.weight')}: {p.stock_quantity} {p[`unit_${lang}`] || p.unit_en}</span>
+                  <span className="bg-bg px-2.5 py-1 rounded-full">{t('home.card.quantity')}: {p.stock_quantity} {translations[lang]?.units?.[p.unit?.toLowerCase().trim()] || p.unit}</span>
                 </div>
 
                 <label className="flex items-center gap-3 py-2 text-sm cursor-pointer hover:bg-bg rounded-lg px-2 transition-colors">
@@ -167,7 +167,7 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
                 <div className="flex justify-between items-center pt-3 border-t border-border/40">
                   <span className="text-xl font-bold gradient-text">
                     ${p.price}
-                    <small className="text-xs font-normal text-muted ml-1">/{p[`unit_${lang}`] || p.unit_en}</small>
+                    <small className="text-xs font-normal text-muted ml-1">/{translations[lang]?.units?.[p.unit?.toLowerCase().trim()] || p.unit}</small>
                   </span>
                   <button onClick={() => handleAddToCart(p)}
                     className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full font-semibold text-sm cursor-pointer transition-all btn-shine ${addedId === p.product_id
@@ -184,7 +184,7 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
       </div>
 
       <Recipe match={match} setMatch={setMatch} data={data} lang={lang} t={t} />
-      
+
     </div>
   )
 

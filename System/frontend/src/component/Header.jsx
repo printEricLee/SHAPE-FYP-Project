@@ -42,14 +42,14 @@ function Header({ t, lang, cart, setLang, searchTerm, setSearchTerm, statusFilte
                                 📦 {t('nav.myorders')}
                             </button>
                         )}
-                        {/* {user?.role === 'admin' && (
+                        {user?.role === 'admin' && (
                             <button
                                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium text-sm cursor-pointer transition-all ${isActive('/admin') ? 'bg-green-light text-green-dark' : 'text-text/70 hover:text-green-dark hover:bg-green-light/50'}`}
                                 onClick={() => navigate('/admin')}
                             >
                                 📊 {t('nav.admin')}
                             </button>
-                        )} */}
+                        )}
                     </nav>
 
                     {/* Search */}
