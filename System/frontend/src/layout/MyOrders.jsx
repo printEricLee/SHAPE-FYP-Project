@@ -1,6 +1,37 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+const STATUS_STEPS = ['pending', 'confirmed', 'in_transit', 'delivered']
+
+function OrderProgress({ status, t }) {
+  const currentIdx = STATUS_STEPS.indexOf(status)
+  const isCancelled = status === 'cancelled'
+
+  return (
+    <div className="flex items-center gap-0 w-full my-4">
+      {STATUS_STEPS.map((step, i) => {
+        const isActive = !isCancelled && i <= currentIdx
+        const isLast = i === STATUS_STEPS.length - 1
+        return (
+          <div key={step} className={`flex items-center ${isLast ? '' : 'flex-1'}`}>
+            <div className="flex flex-col items-center">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${isCancelled ? 'border-red-300 bg-red-50 text-red-400' : isActive ? 'border-green bg-green text-white' : 'border-border bg-white text-muted'}`}>
+                {isCancelled ? '✕' : isActive ? '✓' : i + 1}
+              </div>
+              <span className={`text-xs mt-1 whitespace-nowrap ${isCancelled ? 'text-red-400' : isActive ? 'text-green-dark font-semibold' : 'text-muted'}`}>
+                {t(`myorders.progress.${step}`)}
+              </span>
+            </div>
+            {!isLast && (
+              <div className={`flex-1 h-0.5 mx-1 mt-[-16px] transition-all ${!isCancelled && i < currentIdx ? 'bg-green' : 'bg-border/40'}`} />
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function MyOrders({ t, lang, user }) {
   const navigate = useNavigate()
   const [orders, setOrders] = useState([])
@@ -12,7 +43,6 @@ function MyOrders({ t, lang, user }) {
     if (!user) navigate('/login')
   }, [user, navigate])
 
-  // Fetch user's orders
   useEffect(() => {
     if (!user) return
     setLoading(true)
@@ -27,16 +57,10 @@ function MyOrders({ t, lang, user }) {
       .finally(() => setLoading(false))
   }, [user])
 
-  // When an order is expanded, fetch its items, payment, and delivery
   const toggleOrder = (orderId) => {
-    if (expandedOrder === orderId) {
-      setExpandedOrder(null)
-      return
-    }
+    if (expandedOrder === orderId) { setExpandedOrder(null); return }
     setExpandedOrder(orderId)
-
     if (orderDetails[orderId]) return
-
     Promise.all([
       fetch(`/api/orders/${orderId}/items`).then(r => r.json()),
       fetch(`/api/orders/${orderId}/payment`).then(r => r.json()),
@@ -77,71 +101,104 @@ function MyOrders({ t, lang, user }) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto my-8 px-6">
-      <div className="bg-white rounded-2xl shadow-sm p-8">
-        <h1 className="text-2xl font-bold text-green-dark mb-6">{t('myorders.title')}</h1>
+    <div className="max-w-5xl mx-auto my-8 px-6 animate-fade-in">
 
-        {loading ? (
-          <p className="text-center text-muted py-8">{t('profile.loading')}</p>
-        ) : orders.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-4xl mb-4">📦</p>
-            <p className="text-muted text-lg mb-4">{t('myorders.noOrders')}</p>
-            <button onClick={() => navigate('/product')}
-              className="px-6 py-2.5 rounded-lg font-semibold text-white bg-green hover:bg-green-dark transition-colors cursor-pointer">
-              {t('home.hero.cta')}
-            </button>
+      {/* ── Header Banner (matches Profile style) ── */}
+      <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-6 border border-border/20">
+        <div className="h-24 bg-gradient-to-r from-green-dark via-green to-green-light relative">
+          <div className="absolute inset-0 flex items-center px-8">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-white text-3xl">
+                📦
+              </div>
+              <div className="text-white">
+                <h1 className="text-xl font-bold">{t('myorders.title')}</h1>
+                <p className="text-sm opacity-80">{orders.length} {t('myorders.itemsCount')}</p>
+              </div>
+            </div>
           </div>
-        ) : (
-          <div className="flex flex-col gap-4">
-            {orders.map(order => {
-              const isExpanded = expandedOrder === order.order_id
-              const details = orderDetails[order.order_id]
+        </div>
+      </div>
 
-              return (
-                <div key={order.order_id} className="border border-border rounded-xl overflow-hidden">
-                  {/* Order Header — clickable */}
-                  <div
-                    className="flex items-center justify-between p-5 cursor-pointer hover:bg-bg/50 transition-colors max-sm:flex-col max-sm:gap-2 max-sm:items-start"
-                    onClick={() => toggleOrder(order.order_id)}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-lg">{isExpanded ? '▼' : '▶'}</span>
-                      <div>
-                        <span className="font-bold text-green-dark">
+      {loading ? (
+        <div className="bg-white rounded-2xl shadow-sm p-8 border border-border/20">
+          <p className="text-center text-muted py-8">{t('profile.loading')}</p>
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="bg-white rounded-2xl shadow-sm p-8 border border-border/20 text-center py-16">
+          <p className="text-5xl mb-4">📦</p>
+          <p className="text-muted text-lg mb-4">{t('myorders.noOrders')}</p>
+          <button onClick={() => navigate('/product')}
+            className="px-6 py-2.5 rounded-lg font-semibold text-white bg-green hover:bg-green-dark transition-colors cursor-pointer">
+            {t('home.hero.cta')}
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {orders.map(order => {
+            const isExpanded = expandedOrder === order.order_id
+            const details = orderDetails[order.order_id]
+
+            return (
+              <div key={order.order_id} className="bg-white rounded-2xl shadow-sm overflow-hidden border border-border/20">
+                {/* Order Header */}
+                <div
+                  className="flex items-center justify-between p-5 cursor-pointer hover:bg-bg/50 transition-colors max-sm:flex-col max-sm:gap-3 max-sm:items-start"
+                  onClick={() => toggleOrder(order.order_id)}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm ${isExpanded ? 'bg-green text-white' : 'bg-bg text-muted'} transition-colors`}>
+                      {isExpanded ? '▼' : '▶'}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-green-dark text-lg">
                           {t('profile.order')} #{order.order_id}
                         </span>
-                        <span className="text-muted text-sm ml-3">
-                          {new Date(order.order_date).toLocaleDateString()}
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusColor[order.status] || 'bg-gray-100 text-gray-600'}`}>
+                          {t(`profile.status.${order.status}`)}
                         </span>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusColor[order.status] || 'bg-gray-100 text-gray-600'}`}>
-                        {t(`profile.status.${order.status}`)}
-                      </span>
-                      <span className="font-bold text-green-dark text-lg">${order.total_amount}</span>
+                      <p className="text-muted text-sm mt-0.5">
+                        {t('myorders.orderPlaced')}: {new Date(order.order_date).toLocaleDateString()}
+                        {order.delivery_status && (
+                          <span className="ml-3">
+                            🚚 {order.delivery_status?.replace('_', ' ')}
+                          </span>
+                        )}
+                      </p>
                     </div>
                   </div>
+                  <div className="flex items-center gap-3 max-sm:ml-14">
+                    <span className="font-bold text-green-dark text-xl">${Number(order.total_amount || 0).toLocaleString()}</span>
+                  </div>
+                </div>
 
-                  {/* Expanded Details */}
-                  {isExpanded && (
-                    <div className="border-t border-border p-5 bg-bg/30">
-                      {!details ? (
-                        <p className="text-center text-muted py-4">{t('profile.loading')}</p>
-                      ) : (
-                        <div className="flex flex-col gap-6">
+                {/* Expanded Details */}
+                {isExpanded && (
+                  <div className="border-t border-border">
+                    {!details ? (
+                      <p className="text-center text-muted py-6">{t('profile.loading')}</p>
+                    ) : (
+                      <div className="p-5">
+                        {/* ── Order Progress Timeline ── */}
+                        <div className="bg-bg/50 rounded-xl p-5 mb-5 border border-border/20">
+                          <OrderProgress status={order.status} t={t} />
+                        </div>
 
-                          {/* ── Order Items (order_items + products) ── */}
+                        <div className="flex flex-col gap-5">
+                          {/* ── Order Items ── */}
                           <div>
-                            <h3 className="font-semibold text-green-dark mb-3 flex items-center gap-2">
-                              <span>🛒</span> {t('myorders.items')}
+                            <h3 className="font-semibold text-green-dark mb-3 flex items-center gap-2 text-sm">
+                              <span className="w-7 h-7 rounded-full bg-green-50 flex items-center justify-center text-sm">🛒</span>
+                              {t('myorders.items')}
+                              <span className="text-xs text-muted font-normal">({details.items.length})</span>
                             </h3>
                             {details.items.length > 0 ? (
-                              <div className="bg-white rounded-xl overflow-hidden">
+                              <div className="bg-bg/30 rounded-xl overflow-hidden border border-border/20">
                                 <table className="w-full text-sm">
                                   <thead>
-                                    <tr className="border-b border-border text-muted text-xs uppercase">
+                                    <tr className="border-b border-border/40 text-muted text-xs uppercase bg-bg/50">
                                       <th className="text-left p-3">{t('profile.item')}</th>
                                       <th className="text-center p-3">{t('myorders.category')}</th>
                                       <th className="text-right p-3">{t('profile.qty')}</th>
@@ -151,150 +208,164 @@ function MyOrders({ t, lang, user }) {
                                   </thead>
                                   <tbody>
                                     {details.items.map(item => (
-                                      <tr key={item.order_item_id} className="border-t border-border/50">
-                                        <td className="p-3 font-medium">{item.product_name || `Product #${item.product_id}`}</td>
-                                        <td className="p-3 text-center text-muted">{item.category_name || '—'}</td>
+                                      <tr key={item.order_item_id} className="border-t border-border/30 hover:bg-bg/50 transition-colors">
+                                        <td className="p-3">
+                                          <div className="flex items-center gap-3">
+                                            {item.image_url && (
+                                              <img src={item.image_url} alt="" className="w-10 h-10 rounded-lg object-cover bg-bg" />
+                                            )}
+                                            <span className="font-medium">{item.product_name || `Product #${item.product_id}`}</span>
+                                          </div>
+                                        </td>
+                                        <td className="p-3 text-center">
+                                          <span className="px-2 py-0.5 rounded-full bg-bg text-muted text-xs">{item.category || item.category_name || '—'}</span>
+                                        </td>
                                         <td className="p-3 text-right">{item.quantity}</td>
-                                        <td className="p-3 text-right">${item.unit_price}</td>
-                                        <td className="p-3 text-right font-semibold">${item.subtotal}</td>
+                                        <td className="p-3 text-right">${Number(item.unit_price || 0).toFixed(2)}</td>
+                                        <td className="p-3 text-right font-semibold">${Number(item.subtotal || item.quantity * item.unit_price || 0).toFixed(2)}</td>
                                       </tr>
                                     ))}
                                   </tbody>
+                                  <tfoot>
+                                    <tr className="border-t-2 border-border/40 bg-bg/50">
+                                      <td colSpan="4" className="p-3 text-right font-semibold text-green-dark">{t('myorders.orderTotal')}</td>
+                                      <td className="p-3 text-right font-bold text-green-dark text-lg">${Number(order.total_amount || 0).toFixed(2)}</td>
+                                    </tr>
+                                  </tfoot>
                                 </table>
                               </div>
                             ) : (
-                              <p className="text-muted text-sm">{t('myorders.noItems')}</p>
+                              <p className="text-muted text-sm bg-bg/30 rounded-xl p-4">{t('myorders.noItems')}</p>
                             )}
                           </div>
 
-                          {/* ── Payment Info (payments table) ── */}
-                          <div>
-                            <h3 className="font-semibold text-green-dark mb-3 flex items-center gap-2">
-                              <span>💳</span> {t('myorders.payment')}
-                            </h3>
-                            {details.payment && (Array.isArray(details.payment) ? details.payment.length > 0 : true) ? (
-                              <div className="bg-white rounded-xl p-4">
-                                {(Array.isArray(details.payment) ? details.payment : [details.payment]).map((pay, idx) => (
-                                  <div key={idx} className="grid grid-cols-2 gap-3 text-sm max-sm:grid-cols-1">
-                                    <div>
-                                      <span className="text-muted text-xs uppercase">{t('myorders.paymentMethod')}</span>
-                                      <p className="font-semibold capitalize">{pay.payment_method?.replace('_', ' ')}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-muted text-xs uppercase">{t('myorders.paymentStatus')}</span>
-                                      <p>
+                          <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
+                            {/* ── Payment Info ── */}
+                            <div>
+                              <h3 className="font-semibold text-green-dark mb-3 flex items-center gap-2 text-sm">
+                                <span className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center text-sm">💳</span>
+                                {t('myorders.payment')}
+                              </h3>
+                              {details.payment && (Array.isArray(details.payment) ? details.payment.length > 0 : true) ? (
+                                <div className="bg-bg/30 rounded-xl p-4 border border-border/20">
+                                  {(Array.isArray(details.payment) ? details.payment : [details.payment]).map((pay, idx) => (
+                                    <div key={idx} className="flex flex-col gap-3 text-sm">
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-muted text-xs uppercase">{t('myorders.paymentMethod')}</span>
+                                        <span className="font-semibold capitalize">{pay.payment_method?.replace('_', ' ')}</span>
+                                      </div>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-muted text-xs uppercase">{t('myorders.paymentStatus')}</span>
                                         <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${paymentStatusColor[pay.status] || 'bg-gray-100 text-gray-600'}`}>
                                           {pay.status}
                                         </span>
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <span className="text-muted text-xs uppercase">{t('myorders.amount')}</span>
-                                      <p className="font-semibold text-green-dark">${pay.amount}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-muted text-xs uppercase">{t('myorders.paymentDate')}</span>
-                                      <p>{pay.payment_date ? new Date(pay.payment_date).toLocaleString() : '—'}</p>
-                                    </div>
-                                    {pay.transaction_id && (
-                                      <div className="col-span-2 max-sm:col-span-1">
-                                        <span className="text-muted text-xs uppercase">{t('myorders.transactionId')}</span>
-                                        <p className="font-mono text-xs">{pay.transaction_id}</p>
                                       </div>
-                                    )}
-                                    {pay.notes && (
-                                      <div className="col-span-2 max-sm:col-span-1">
-                                        <span className="text-muted text-xs uppercase">{t('profile.notes')}</span>
-                                        <p className="text-sm italic text-muted">{pay.notes}</p>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-muted text-xs uppercase">{t('myorders.amount')}</span>
+                                        <span className="font-bold text-green-dark">${Number(pay.amount || 0).toFixed(2)}</span>
                                       </div>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <p className="text-muted text-sm bg-white rounded-xl p-4">{t('myorders.noPayment')}</p>
-                            )}
-                          </div>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-muted text-xs uppercase">{t('myorders.paymentDate')}</span>
+                                        <span>{pay.payment_date ? new Date(pay.payment_date).toLocaleString() : '—'}</span>
+                                      </div>
+                                      {pay.transaction_id && (
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-muted text-xs uppercase">{t('myorders.transactionId')}</span>
+                                          <span className="font-mono text-xs">{pay.transaction_id}</span>
+                                        </div>
+                                      )}
+                                      {pay.notes && (
+                                        <div className="pt-2 border-t border-border/30">
+                                          <span className="text-muted text-xs uppercase">{t('profile.notes')}</span>
+                                          <p className="text-sm italic text-muted mt-0.5">{pay.notes}</p>
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p className="text-muted text-sm bg-bg/30 rounded-xl p-4 border border-border/20">{t('myorders.noPayment')}</p>
+                              )}
+                            </div>
 
-                          {/* ── Delivery Tracking (deliveries + addresses) ── */}
-                          <div>
-                            <h3 className="font-semibold text-green-dark mb-3 flex items-center gap-2">
-                              <span>🚚</span> {t('myorders.delivery')}
-                            </h3>
-                            {details.delivery && (Array.isArray(details.delivery) ? details.delivery.length > 0 : true) ? (
-                              <div className="bg-white rounded-xl p-4">
-                                {(Array.isArray(details.delivery) ? details.delivery : [details.delivery]).map((del, idx) => (
-                                  <div key={idx} className="grid grid-cols-2 gap-3 text-sm max-sm:grid-cols-1">
-                                    <div>
-                                      <span className="text-muted text-xs uppercase">{t('myorders.deliveryStatus')}</span>
-                                      <p>
+                            {/* ── Delivery Tracking ── */}
+                            <div>
+                              <h3 className="font-semibold text-green-dark mb-3 flex items-center gap-2 text-sm">
+                                <span className="w-7 h-7 rounded-full bg-amber-50 flex items-center justify-center text-sm">🚚</span>
+                                {t('myorders.delivery')}
+                              </h3>
+                              {details.delivery && (Array.isArray(details.delivery) ? details.delivery.length > 0 : true) ? (
+                                <div className="bg-bg/30 rounded-xl p-4 border border-border/20">
+                                  {(Array.isArray(details.delivery) ? details.delivery : [details.delivery]).map((del, idx) => (
+                                    <div key={idx} className="flex flex-col gap-3 text-sm">
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-muted text-xs uppercase">{t('myorders.deliveryStatus')}</span>
                                         <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${deliveryStatusColor[del.delivery_status] || 'bg-gray-100 text-gray-600'}`}>
                                           {del.delivery_status?.replace('_', ' ')}
                                         </span>
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <span className="text-muted text-xs uppercase">{t('myorders.deliveryPartner')}</span>
-                                      <p className="font-semibold">{del.delivery_partner || '—'}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-muted text-xs uppercase">{t('myorders.trackingNumber')}</span>
-                                      <p className="font-mono text-xs">{del.tracking_number || '—'}</p>
-                                    </div>
-                                    <div>
-                                      <span className="text-muted text-xs uppercase">{t('myorders.estimatedDate')}</span>
-                                      <p>{del.estimated_delivery_date ? new Date(del.estimated_delivery_date).toLocaleDateString() : '—'}</p>
-                                    </div>
-                                    {del.delivery_date && (
-                                      <div>
-                                        <span className="text-muted text-xs uppercase">{t('myorders.deliveredDate')}</span>
-                                        <p className="text-green-dark font-semibold">{new Date(del.delivery_date).toLocaleDateString()}</p>
                                       </div>
-                                    )}
-                                    {del.delivery_address && (
-                                      <div className="col-span-2 max-sm:col-span-1">
-                                        <span className="text-muted text-xs uppercase">{t('myorders.deliveryAddress')}</span>
-                                        <p>{del.delivery_address}</p>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-muted text-xs uppercase">{t('myorders.deliveryPartner')}</span>
+                                        <span className="font-semibold">{del.delivery_partner || '—'}</span>
                                       </div>
-                                    )}
-                                    {del.contact_phone && (
-                                      <div>
-                                        <span className="text-muted text-xs uppercase">{t('myorders.contactPhone')}</span>
-                                        <p>{del.contact_phone}</p>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-muted text-xs uppercase">{t('myorders.trackingNumber')}</span>
+                                        <span className="font-mono text-xs">{del.tracking_number || '—'}</span>
                                       </div>
-                                    )}
-                                    {del.notes && (
-                                      <div className="col-span-2 max-sm:col-span-1">
-                                        <span className="text-muted text-xs uppercase">{t('profile.notes')}</span>
-                                        <p className="text-sm italic text-muted">{del.notes}</p>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-muted text-xs uppercase">{t('myorders.estimatedDate')}</span>
+                                        <span>{del.estimated_delivery_date ? new Date(del.estimated_delivery_date).toLocaleDateString() : '—'}</span>
                                       </div>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <p className="text-muted text-sm bg-white rounded-xl p-4">{t('myorders.noDelivery')}</p>
-                            )}
+                                      {del.delivery_date && (
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-muted text-xs uppercase">{t('myorders.deliveredDate')}</span>
+                                          <span className="text-green-dark font-semibold">{new Date(del.delivery_date).toLocaleDateString()}</span>
+                                        </div>
+                                      )}
+                                      {del.delivery_address && (
+                                        <div className="pt-2 border-t border-border/30">
+                                          <span className="text-muted text-xs uppercase">{t('myorders.deliveryAddress')}</span>
+                                          <p className="mt-0.5">{del.delivery_address}</p>
+                                        </div>
+                                      )}
+                                      {del.contact_phone && (
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-muted text-xs uppercase">{t('myorders.contactPhone')}</span>
+                                          <span>{del.contact_phone}</span>
+                                        </div>
+                                      )}
+                                      {del.notes && (
+                                        <div className="pt-2 border-t border-border/30">
+                                          <span className="text-muted text-xs uppercase">{t('profile.notes')}</span>
+                                          <p className="text-sm italic text-muted mt-0.5">{del.notes}</p>
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p className="text-muted text-sm bg-bg/30 rounded-xl p-4 border border-border/20">{t('myorders.noDelivery')}</p>
+                              )}
+                            </div>
                           </div>
 
                           {/* Order notes */}
                           {order.notes && (
-                            <div className="bg-white rounded-xl p-4">
+                            <div className="bg-bg/30 rounded-xl p-4 border border-border/20">
                               <span className="text-muted text-xs uppercase">{t('profile.notes')}</span>
                               <p className="text-sm italic mt-1">{order.notes}</p>
                             </div>
                           )}
-
                         </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

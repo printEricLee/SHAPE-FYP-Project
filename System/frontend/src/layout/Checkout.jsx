@@ -325,7 +325,7 @@ function Checkout({ t, lang, cart, setCart, user }) {
           </div>
           <h2 className="text-3xl font-bold gradient-text mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>{t('checkout.successTitle')}</h2>
           <p className="text-muted mb-2 text-lg">{t('checkout.successMsg')}</p>
-          <p className="font-mono text-xl font-bold text-green-dark mb-10 bg-green-light/50 inline-block px-6 py-2 rounded-full">#{orderId}</p>
+          {/* <p className="font-mono text-xl font-bold text-green-dark mb-10 bg-green-light/50 inline-block px-6 py-2 rounded-full">#{orderId}</p> */}
           <div className="flex justify-center gap-4">
             <button onClick={() => navigate('/')} className="px-8 py-3 rounded-full font-bold text-white bg-gradient-to-r from-green to-green-dark hover:shadow-lg transition-all cursor-pointer btn-shine">{t('checkout.backHome')}</button>
             {user && (

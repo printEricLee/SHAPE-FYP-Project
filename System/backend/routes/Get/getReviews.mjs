@@ -49,6 +49,34 @@ function getReviews(server, conn, message) {
         }
     );
 
+    // Get recent reviews with customer and product info
+    server.get('/api/reviews/recent',
+        (req, res) => {
+            const limit = parseInt(req.query.limit, 10) || 10;
+            const sql = `
+                SELECT r.*, 
+                       u.full_name AS customer_name,
+                       p.name_en AS product_name, c.name AS category
+                FROM reviews r
+                JOIN users u ON r.customer_id = u.user_id
+                JOIN products p ON r.product_id = p.product_id
+                JOIN categories c ON p.category_id = c.category_id
+                ORDER BY r.review_date DESC
+                LIMIT $1;
+            `;
+            conn.query(sql, [limit],
+                (err, result) => {
+                    if (err) {
+                        res.send(message('error', 500, 'Database query error: ' + err.message));
+                        res.end();
+                        return;
+                    }
+                    res.send(message('success', 200, null, result.rows));
+                    res.end();
+                });
+        }
+    );
+
     // Get reviews for a specific product
     server.get('/api/products/:id/reviews',
         (req, res) => {
