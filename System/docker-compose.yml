@@ -34,10 +34,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    env_file:
-      - ./backend/routes/.env
     networks:
       - local-network
+    environment:
+      - OLLAMA_URL=http://ollama:11434
 
   frontend: # React
     container_name: frontend
@@ -67,6 +67,26 @@ services:
   #   entrypoint: /bin/sh -c "ollama serve & sleep 5 && ollama pull ${MODEL_NAME} && tail -f /dev/null"
   #   networks:
   #     - local-network
+
+  ollama: # Ollama server
+    container_name: ollama
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/ollama
+    environment:
+      - OLLAMA_ORIGIN=*
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    entrypoint: /bin/sh -c "ollama serve & sleep 5 && ollama pull ${MODEL_NAME} && tail -f /dev/null"
+    networks:
+      - local-network
 
   # pgadmin: # website for managing PostgreSQL databases
   #   image: dpage/pgadmin4
