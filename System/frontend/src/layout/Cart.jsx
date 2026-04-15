@@ -37,7 +37,7 @@ function Cart({ t, lang, cart, setCart }) {
         <div className="bg-white rounded-2xl shadow-sm p-16 text-center animate-fade-in-up">
           <div className="text-6xl mb-5">🛒</div>
           <p className="text-muted text-xl mb-2 font-semibold">{t('cart.empty')}</p>
-          <p className="text-muted text-sm mb-8">Browse our fresh produce and add items to your cart</p>
+          <p className="text-muted text-sm mb-8">Browse products and add items to your cart.</p>
           <button
             onClick={() => navigate('/product')}
             className="px-8 py-3 rounded-full font-semibold text-white bg-gradient-to-r from-green to-green-dark hover:shadow-lg transition-all cursor-pointer btn-shine"
