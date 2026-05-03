@@ -1,4 +1,0 @@
-FROM postgres:16-alpine
-
-COPY init.sql /docker-entrypoint-initdb.d/init.sql
-COPY test_data/ /docker-entrypoint-initdb.d/test_data/
