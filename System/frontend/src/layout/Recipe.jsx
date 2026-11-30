@@ -1,5 +1,11 @@
 ﻿import { useMemo, useState } from 'react'
 
+function getLocalizedName(product, lang) {
+    if (lang === 'tc') return product.name_tc || product.name_sc || product.name_en
+    if (lang === 'sc') return product.name_sc || product.name_tc || product.name_en
+    return product.name_en || product.name_tc || product.name_sc
+}
+
 function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
     const [open, setOpen] = useState(false)
     const [error, setError] = useState(null)
@@ -10,14 +16,8 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
 
     const selectedProducts = useMemo(() => data.filter(p => match.includes(p.product_id)), [data, match])
 
-    const getLocalizedName = (product) => {
-        if (lang === 'tc') return product.name_tc || product.name_sc || product.name_en
-        if (lang === 'sc') return product.name_sc || product.name_tc || product.name_en
-        return product.name_en || product.name_tc || product.name_sc
-    }
-
     const ingredientNames = useMemo(
-        () => selectedProducts.map(getLocalizedName).join(', '),
+        () => selectedProducts.map(p => getLocalizedName(p, lang)).join(', '),
         [selectedProducts, lang]
     )
 
@@ -40,7 +40,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
         return name
             .trim()
             .replace(/^[-*•]\s*/, '')
-            .replace(/^\d+[\.)、:：-]\s*/, '')
+            .replace(/^\d+[.)、:：-]\s*/, '')
             .replace(/^['"「『]+|['"」』]+$/g, '')
             .trim()
     }
@@ -52,7 +52,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
 
         if (compact.length < 2) return false
         if (/^(.)\1{3,}$/u.test(compact)) return false
-        if (/^[oO0。．\.,，\-*_\s]+$/.test(normalized)) return false
+        if (/^[oO0。．.,，\-*_\s]+$/.test(normalized)) return false
         if (/^[0-9０-９]+$/.test(compact)) return false
         return /[A-Za-z\u4e00-\u9fff]/.test(normalized)
     }
@@ -64,7 +64,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
 
         if (normalized.length < 6) return false
         if (/^(.)\1{3,}$/u.test(compact)) return false
-        if (/^[oO0。．\.、,，\-*\s]+$/.test(normalized)) return false
+        if (/^[oO0。．.、,，\-*\s]+$/.test(normalized)) return false
         return /[A-Za-z0-9\u4e00-\u9fff]/.test(normalized)
     }
 
@@ -170,7 +170,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                 title={t('recipe.aiLabel')}
                 className="fixed bottom-6 right-6 z-50 bg-gradient-to-br from-green-500 to-green-700 text-white w-14 h-14 rounded-full shadow-xl flex items-center justify-center cursor-pointer hover:scale-110 hover:shadow-2xl transition-all duration-200"
             >
-                <img src='./cooking.png' alt="Recipe" className="w-8 h-8" />
+                <img src='/cooking.png' alt="Recipe" className="w-8 h-8" />
                 {match.length > 0 && (
                     <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold shadow">
                         {match.length}
@@ -200,7 +200,7 @@ function Recipe({ match, setMatch, data = [], lang, t = (key) => key }) {
                                 <div className="flex flex-wrap gap-1.5">
                                     {selectedProducts.map(p => (
                                         <span key={p.product_id} className="inline-flex items-center gap-1 bg-green-50 text-green-700 text-xs font-medium px-2.5 py-1 rounded-full border border-green-200">
-                                            {getLocalizedName(p)}
+                                            {getLocalizedName(p, lang)}
                                             <button
                                                 onClick={() => setMatch(prev => prev.filter(id => id !== p.product_id))}
                                                 className="hover:text-red-500 ml-0.5 font-bold"

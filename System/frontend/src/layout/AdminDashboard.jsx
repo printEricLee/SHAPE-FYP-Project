@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-function AdminDashboard({ t, lang, user }) {
+function AdminDashboard({ t, user }) {
   const navigate = useNavigate()
   const [dashboard, setDashboard] = useState(null)
   const [ordersByStatus, setOrdersByStatus] = useState([])
@@ -24,7 +24,7 @@ function AdminDashboard({ t, lang, user }) {
     if (!user || user.role !== 'admin') navigate('/')
   }, [user, navigate])
 
-  const fetchDashboard = () => {
+  const fetchDashboard = useCallback(() => {
     if (!user || user.role !== 'admin') return
     setLoading(true)
     setFetchError(false)
@@ -53,9 +53,9 @@ function AdminDashboard({ t, lang, user }) {
       })
       .catch(() => setFetchError(true))
       .finally(() => setLoading(false))
-  }
+  }, [user])
 
-  useEffect(() => { fetchDashboard() }, [user])
+  useEffect(() => { fetchDashboard() }, [fetchDashboard])
 
   const toggleOrderDetail = (orderId) => {
     if (expandedOrderId === orderId) { setExpandedOrderId(null); return }

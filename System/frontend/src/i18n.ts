@@ -986,4 +986,52 @@ const translations: any = {
   },
 };
 
+// Keys added after the main dictionary was written. Merged per language so
+// the large translation blocks above do not need to be edited individually.
+const extraTranslations: any = {
+  en: {
+    'addItem.category': 'Category',
+    'checkout.error': 'Could not place your order. Please try again.',
+    'checkout.networkError': 'Network error. Please check your connection and try again.',
+    'checkout.loginRequired': 'Please log in before checkout.',
+    'checkout.addressRequired': 'Please complete your profile address before checkout.',
+    'login.subtitle': 'Welcome back to Vegetable Market',
+    'login.registerSubtitle': 'Create your account to start shopping',
+    'login.invalidCredentials': 'Incorrect email or password.',
+    'login.networkError': 'Unable to reach the server. Please try again.',
+    'login.registerSuccess': 'Account created! You can now log in.',
+    'notfound.message': 'The page you are looking for does not exist.',
+  },
+  tc: {
+    'addItem.category': '分類',
+    'checkout.error': '無法提交訂單，請再試一次。',
+    'checkout.networkError': '網絡錯誤，請檢查連線後再試。',
+    'checkout.loginRequired': '請先登入再結帳。',
+    'checkout.addressRequired': '請先在個人資料填寫地址再結帳。',
+    'login.subtitle': '歡迎回到蔬菜市場',
+    'login.registerSubtitle': '建立帳戶即可開始購物',
+    'login.invalidCredentials': '電郵或密碼不正確。',
+    'login.networkError': '無法連線至伺服器，請再試一次。',
+    'login.registerSuccess': '帳戶已建立！你現在可以登入。',
+    'notfound.message': '找不到你正在尋找的頁面。',
+  },
+  sc: {
+    'addItem.category': '分类',
+    'checkout.error': '无法提交订单，请重试。',
+    'checkout.networkError': '网络错误，请检查连接后重试。',
+    'checkout.loginRequired': '请先登录再结账。',
+    'checkout.addressRequired': '请先在个人资料填写地址再结账。',
+    'login.subtitle': '欢迎回到蔬菜市场',
+    'login.registerSubtitle': '创建账户即可开始购物',
+    'login.invalidCredentials': '邮箱或密码不正确。',
+    'login.networkError': '无法连接服务器，请重试。',
+    'login.registerSuccess': '账户已创建！现在可以登录了。',
+    'notfound.message': '找不到你正在寻找的页面。',
+  },
+};
+
+Object.keys(extraTranslations).forEach((code) => {
+  translations[code] = { ...translations[code], ...extraTranslations[code] };
+});
+
 export { translations }

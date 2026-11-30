@@ -58,7 +58,7 @@ function parseOrderNotes(notes) {
   }
 }
 
-function MyOrders({ t, lang, user }) {
+function MyOrders({ t, user }) {
   const navigate = useNavigate()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)

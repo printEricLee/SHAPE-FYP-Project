@@ -16,6 +16,7 @@ function CertBadge({ p, t }) {
   return (
     <div ref={ref} className="absolute top-3 right-3 z-10">
       <button
+        type="button"
         onClick={(e) => { e.stopPropagation(); setOpen(o => !o) }}
         className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm transition-colors ${isExpired ? 'bg-red-100 text-red-700' : 'bg-white/95 text-green-dark hover:bg-green-50'}`}
       >
@@ -53,93 +54,92 @@ function CertBadge({ p, t }) {
   )
 }
 
-function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStatusFilter, match, setMatch, user, translations}) {
-  const LOW_STOCK_THRESHOLD = 10
+function Sidebar({ t, category, setCategory, organicOnly, setOrganicOnly, setStatusFilter }) {
+  const categories = [
+    { key: 'all', label: t('home.filter.all'), icon: '🌾' },
+    { key: 'leafy', label: t('home.filter.leafy'), icon: '🥬' },
+    { key: 'root', label: t('home.filter.root'), icon: '🥕' },
+    { key: 'fruit', label: t('home.filter.fruit'), icon: '🍅' }
+  ]
 
-  const categoryMap = { leafy: 1, root: 2, fruit: 3 }
+  return (
+    <aside className="w-[240px] shrink-0 self-start sticky top-20 max-md:w-full max-md:static">
+      <div className="bg-white rounded-2xl shadow-sm p-6 animate-fade-in">
+        <h3 className="text-lg font-bold mb-5 gradient-text">{t('home.filter.title')}</h3>
 
-  // Sidebar
-  const [category, setCategory] = useState('all')
-  useEffect(() => {
-    setCategory(statusFilter)
-  }, [statusFilter])
-
-  const [organicOnly, setOrganicOnly] = useState(false)
-  const [addedId, setAddedId] = useState(null)
-
-  function Sidebar({ t, category, setCategory, organicOnly, setOrganicOnly, statusFilter, setStatusFilter, fontSize, categoryMap }) {
-    const categories = [
-      { key: 'all', label: t('home.filter.all'), icon: '🌾' },
-      { key: 'leafy', label: t('home.filter.leafy'), icon: '🥬' },
-      { key: 'root', label: t('home.filter.root'), icon: '🥕' },
-      { key: 'fruit', label: t('home.filter.fruit'), icon: '🍅' }
-    ]
-
-    return (
-      <aside className="w-[240px] shrink-0 self-start sticky top-20 max-md:w-full max-md:static">
-        <div className="bg-white rounded-2xl shadow-sm p-6 animate-fade-in">
-          <h3 className="text-lg font-bold mb-5 gradient-text">{t('home.filter.title')}</h3>
-
-          <div className="mb-5">
-            <h4 className="text-xs uppercase text-muted mb-3 tracking-wider font-semibold">{t('home.filter.category')}</h4>
-            <div className="flex flex-col gap-1">
-              {categories.map(c => (
-                <label key={c.key}
-                  className={`flex items-center gap-3 py-2.5 px-3 text-sm cursor-pointer rounded-xl transition-all ${(category === c.key || statusFilter === c.key)
-                    ? 'bg-green-light text-green-dark font-semibold'
-                    : 'hover:bg-bg text-text/80'
-                    }`}>
-                  <input type="radio" name="category"
-                    checked={category === c.key || statusFilter === c.key}
-                    onChange={() => {
-                      setCategory(c.key)
-                      setStatusFilter(c.key)
-                    }} className="accent-green hidden" />
-                  <span>{c.icon}</span>
-                  {c.label}
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-border/50 pt-4">
-            <label className="flex items-center gap-3 py-2 text-sm cursor-pointer hover:bg-bg rounded-lg px-2 transition-colors">
-              <input type="checkbox" checked={organicOnly} onChange={() => setOrganicOnly(!organicOnly)} className="accent-green w-4 h-4" />
-              <span className="flex items-center gap-1">🌿 {t('home.filter.organic')}</span>
-            </label>
+        <div className="mb-5">
+          <h4 className="text-xs uppercase text-muted mb-3 tracking-wider font-semibold">{t('home.filter.category')}</h4>
+          <div className="flex flex-col gap-1">
+            {categories.map(c => (
+              <label key={c.key}
+                className={`flex items-center gap-3 py-2.5 px-3 text-sm cursor-pointer rounded-xl transition-all ${category === c.key
+                  ? 'bg-green-light text-green-dark font-semibold'
+                  : 'hover:bg-bg text-text/80'
+                  }`}>
+                <input type="radio" name="category"
+                  checked={category === c.key}
+                  onChange={() => {
+                    setCategory(c.key)
+                    setStatusFilter(c.key)
+                  }} className="accent-green hidden" />
+                <span>{c.icon}</span>
+                {c.label}
+              </label>
+            ))}
           </div>
         </div>
-      </aside>
-    )
-  }
 
-  // product type
-  const [data, setData] = useState([]);
-  const fetchProducts = () => {
-    fetch('/api/products')
-      .then(response => response.json())
-      .then(json => {
-        if (json.status === 'success' && Array.isArray(json.data)) {
-          setData(json.data)
-        } else {
-          console.error('Product API error:', json)
-        }
-      })
-      .catch(error => console.error('Failed to fetch products:', error));
-  }
+        <div className="border-t border-border/50 pt-4">
+          <label className="flex items-center gap-3 py-2 text-sm cursor-pointer hover:bg-bg rounded-lg px-2 transition-colors">
+            <input type="checkbox" checked={organicOnly} onChange={() => setOrganicOnly(!organicOnly)} className="accent-green w-4 h-4" />
+            <span className="flex items-center gap-1">🌿 {t('home.filter.organic')}</span>
+          </label>
+        </div>
+      </div>
+    </aside>
+  )
+}
+
+function Product({ t, lang, setCart, searchTerm, statusFilter, setStatusFilter, match, setMatch, translations }) {
+  const LOW_STOCK_THRESHOLD = 10
+  const categoryMap = { leafy: 1, root: 2, fruit: 3 }
+
+  const [category, setCategory] = useState('all')
+  const [organicOnly, setOrganicOnly] = useState(false)
+  const [addedId, setAddedId] = useState(null)
+  const [data, setData] = useState([])
 
   useEffect(() => {
-    fetchProducts()
+    setCategory(statusFilter || 'all')
+  }, [statusFilter])
 
-    // Refresh stock every 30 seconds and on window focus
+  useEffect(() => {
+    let active = true
+
+    const fetchProducts = () => {
+      fetch('/api/products')
+        .then(response => response.json())
+        .then(json => {
+          if (!active) return
+          if (json.status === 'success' && Array.isArray(json.data)) {
+            setData(json.data)
+          } else {
+            console.error('Product API error:', json)
+          }
+        })
+        .catch(error => console.error('Failed to fetch products:', error))
+    }
+
+    fetchProducts()
     const interval = setInterval(fetchProducts, 30000)
     const onFocus = () => fetchProducts()
     window.addEventListener('focus', onFocus)
     return () => {
+      active = false
       clearInterval(interval)
       window.removeEventListener('focus', onFocus)
     }
-  }, []);
+  }, [])
 
   const handleAddToCart = (p) => {
     const maxStock = Number(p.stock_quantity || 0)
@@ -175,6 +175,8 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
     .filter(p => category === 'all' || p.category_id === categoryMap[category])
     .filter(p => !organicOnly || p.organic_certified)
 
+  const unitLabel = (p) => translations[lang]?.units?.[p.unit?.toLowerCase().trim()] || p.unit
+
   return (
     <div className="flex gap-8 max-w-7xl mx-auto my-8 px-6 max-md:flex-col">
 
@@ -182,9 +184,7 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
         setCategory={setCategory}
         organicOnly={organicOnly}
         setOrganicOnly={setOrganicOnly}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        fontSize={fontSize} />
+        setStatusFilter={setStatusFilter} />
 
       <div className="flex-1 min-w-0">
         {/* Results count */}
@@ -194,12 +194,14 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
           </p>
         </div>
 
-        {data.length === 0 && <p className="text-center py-15 text-muted text-lg">{t('home.noProducts')}</p>}
+        {filtered.length === 0 && (
+          <p className="text-center py-15 text-muted text-lg">{t('home.noProducts')}</p>
+        )}
 
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-6 stagger-children">
           {filtered.map(p => (
             <div key={p.product_id} className="bg-white rounded-2xl shadow-sm overflow-hidden card-hover animate-fade-in-up group">
-              <div className="relative h-[200px] overflow-hidden">
+              <div className="relative h-[200px] overflow-hidden bg-green-light/40">
                 {p.image_url && (
                   <img src={p.image_url} alt={p.name_en}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
@@ -215,11 +217,11 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
                 )}
               </div>
               <div className="p-5">
-                <div className="font-bold text-base mb-1 text-text">{p[`name_${lang}`]}</div>
-                <div className="text-sm text-muted mb-3 line-clamp-2">{p[`description_${lang}`]}</div>
+                <div className="font-bold text-base mb-1 text-text">{p[`name_${lang}`] || p.name_en}</div>
+                <div className="text-sm text-muted mb-3 line-clamp-2">{p[`description_${lang}`] || p.description_en}</div>
 
                 <div className="flex flex-wrap gap-2 text-xs text-muted mb-4">
-                  <span className="bg-bg px-2.5 py-1 rounded-full">{t('home.card.quantity')}: {p.stock_quantity} {translations[lang]?.units?.[p.unit?.toLowerCase().trim()] || p.unit}</span>
+                  <span className="bg-bg px-2.5 py-1 rounded-full">{t('home.card.quantity')}: {p.stock_quantity} {unitLabel(p)}</span>
                 </div>
 
                 <label className="flex items-center gap-3 py-2 text-sm cursor-pointer hover:bg-bg rounded-lg px-2 transition-colors">
@@ -240,9 +242,9 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
                 <div className="flex justify-between items-center pt-3 border-t border-border/40">
                   <span className="text-xl font-bold gradient-text">
                     ${p.price}
-                    <small className="text-xs font-normal text-muted ml-1">/{translations[lang]?.units?.[p.unit?.toLowerCase().trim()] || p.unit}</small>
+                    <small className="text-xs font-normal text-muted ml-1">/{unitLabel(p)}</small>
                   </span>
-                  <button onClick={() => handleAddToCart(p)}
+                  <button type="button" onClick={() => handleAddToCart(p)}
                     disabled={Number(p.stock_quantity || 0) <= 0}
                     className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full font-semibold text-sm cursor-pointer transition-all btn-shine ${addedId === p.product_id
                       ? 'bg-green-dark text-white scale-95'
@@ -263,7 +265,6 @@ function Product({ t, fontSize, lang, setCart, searchTerm, statusFilter, setStat
 
     </div>
   )
-
 }
 
 export default Product

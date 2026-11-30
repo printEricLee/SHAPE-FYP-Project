@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-function Checkout({ t, lang, cart, setCart, user }) {
+function Checkout({ t, lang, cart, setCart, user, setUser }) {
   const navigate = useNavigate()
 
   const [step, setStep] = useState(1)
@@ -27,14 +27,8 @@ function Checkout({ t, lang, cart, setCart, user }) {
 
   const handlePlaceOrder = async () => {
     if (!user?.user_id) {
-      alert(t('checkout.error') || 'Please login before checkout.');
+      alert(t('checkout.loginRequired'));
       navigate('/login');
-      return;
-    }
-
-    if (!user?.address_id) {
-      alert(t('checkout.error') || 'Please complete your profile address before checkout.');
-      navigate('/profile');
       return;
     }
 
@@ -55,54 +49,60 @@ function Checkout({ t, lang, cart, setCart, user }) {
         }
       }
 
-      const res = await fetch('/api/orders', {
+      // Never persist full card details. Only keep a masked summary for the order snapshot.
+      const safePayment = payment.method === 'credit_card'
+        ? {
+            method: payment.method,
+            card_last4: payment.cardNumber.replace(/\s/g, '').slice(-4),
+            cardName: payment.cardName
+          }
+        : { method: payment.method }
+
+      const res = await fetch('/api/orders/checkout', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           customer_id: user.user_id,
-          shipping_address_id: user.address_id,
-          order_date: new Date().toISOString(),
-          status: 'pending',
+          shipping_address_id: user.address_id || undefined,
+          shipping_address: {
+            street: shipping.street.trim(),
+            city: shipping.city.trim(),
+            postal_code: shipping.zip.trim() || null,
+            country: 'Hong Kong SAR'
+          },
           total_amount: total,
           notes: JSON.stringify({
             shipping,
-            payment
-          })
+            payment: safePayment
+          }),
+          items: cart.map(item => ({
+            product_id: item.product_id,
+            quantity: item.qty || 1,
+            unit_price: item.price
+          }))
         }),
       });
       const data = await res.json();
 
       if (res.ok && data.status === 'success') {
-        const createdOrderId = data?.data?.order_id;
+        const createdOrderId = data?.data?.order?.order_id;
         if (!createdOrderId) {
           throw new Error('Order created but order_id is missing in API response.');
         }
 
-        // For each cart item, create order item and update stock
-        for (const item of cart) {
-          const itemRes = await fetch('/api/order_items/checkout', {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              order_id: createdOrderId,
-              product_id: item.product_id,
-              quantity: item.qty || 1,
-              unit_price: item.price
-            })
-          });
-
-          const itemData = await itemRes.json();
-          if (!itemRes.ok || itemData.status !== 'success') {
-            throw new Error(itemData?.err_message || 'Failed to create order item.');
-          }
+        if (data?.data?.address_id && setUser) {
+          const updatedUser = { ...user, address_id: data.data.address_id }
+          localStorage.setItem('user', JSON.stringify(updatedUser))
+          setUser(updatedUser)
         }
+
         setOrderId(createdOrderId);
         setCart([]);
         setStep(4);
       } else {
-        alert(t('checkout.error') || ('Order failed: ' + (data.err_message || 'Unknown error')));
+        alert(data.err_message || t('checkout.error'));
       }
     } catch (error) {
       console.error('Checkout Error:', error);
@@ -359,7 +359,7 @@ function Checkout({ t, lang, cart, setCart, user }) {
           </div>
           <h2 className="text-3xl font-bold gradient-text mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>{t('checkout.successTitle')}</h2>
           <p className="text-muted mb-2 text-lg">{t('checkout.successMsg')}</p>
-          {/* <p className="font-mono text-xl font-bold text-green-dark mb-10 bg-green-light/50 inline-block px-6 py-2 rounded-full">#{orderId}</p> */}
+          <p className="font-mono text-xl font-bold text-green-dark mb-10 bg-green-light/50 inline-block px-6 py-2 rounded-full">#{orderId}</p>
           <div className="flex justify-center gap-4">
             <button onClick={() => navigate('/')} className="px-8 py-3 rounded-full font-bold text-white bg-gradient-to-r from-green to-green-dark hover:shadow-lg transition-all cursor-pointer btn-shine">{t('checkout.backHome')}</button>
             {user && (

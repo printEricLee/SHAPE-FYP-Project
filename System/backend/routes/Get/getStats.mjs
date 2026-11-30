@@ -31,14 +31,14 @@ function getStats(server, conn, message) {
         (req, res) => {
             const limit = parseInt(req.query.limit, 10) || 10;
             const sql = `
-                SELECT p.product_id, p.name_en AS name, c.name AS category, p.price, p.unit_en AS unit,
+                SELECT p.product_id, p.name_en AS name, c.name AS category, p.price, p.unit,
                        COUNT(oi.order_item_id) AS order_count,
                        SUM(oi.quantity) AS total_quantity_sold,
                        SUM(oi.unit_price * oi.quantity) AS total_revenue
                 FROM products p
                 JOIN categories c ON p.category_id = c.category_id
                 JOIN order_items oi ON p.product_id = oi.product_id
-                GROUP BY p.product_id, p.name_en, c.name, p.price, p.unit_en
+                GROUP BY p.product_id, p.name_en, c.name, p.price, p.unit
                 ORDER BY total_quantity_sold DESC
                 LIMIT $1;
             `;

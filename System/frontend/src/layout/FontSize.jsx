@@ -1,5 +1,3 @@
-import React from 'react'
-
 const SIZES = [
   { key: 'small',  label: 'A',  css: '14px', desc: 'fontsize.small'  },
   { key: 'medium', label: 'A',  css: '16px', desc: 'fontsize.medium' },

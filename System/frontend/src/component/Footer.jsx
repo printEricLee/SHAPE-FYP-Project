@@ -1,6 +1,4 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { translations } from '../i18n'
 
 function Footer({ t, lang, setLang }) {
   const navigate = useNavigate()

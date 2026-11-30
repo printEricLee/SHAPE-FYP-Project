@@ -9,7 +9,7 @@ function Profile({ t, user, setUser }) {
     const [userReviews, setUserReviews] = useState([])
     const [prodModalOpen, setProdModalOpen] = useState(false)
     const [editingProd, setEditingProd] = useState(null)
-    const [prodForm, setProdForm] = useState({ name_en: '', name_tc: '', name_sc: '', description_en: '', description_tc: '', description_sc: '', price: '', stock_quantity: '', unit_en: 'kg', category_id: 1, created_by: null })
+    const [prodForm, setProdForm] = useState({ name_en: '', name_tc: '', name_sc: '', description_en: '', description_tc: '', description_sc: '', price: '', stock_quantity: '', unit: 'kg', category_id: 1, created_by: null })
     const [prodLoading, setProdLoading] = useState(false)
     const [prodSubmitting, setProdSubmitting] = useState(false)
     const [prodError, setProdError] = useState('')
@@ -40,7 +40,7 @@ function Profile({ t, user, setUser }) {
         setProdLoading(true)
         Promise.all([
             fetch(`/api/products/${user.user_id}`).then(r => r.json()),
-            fetch(`/api/products/${user.user_id}/reviews`).then(r => r.json())
+            fetch('/api/reviews/details').then(r => r.json())
         ])
             .then(([prodJson, revJson]) => {
                 if (prodJson.status === 'success' && Array.isArray(prodJson.data)) {
@@ -103,7 +103,7 @@ function Profile({ t, user, setUser }) {
                 description_sc: p.description_sc || '',
                 price: p.price != null ? String(p.price) : '',
                 stock_quantity: p.stock_quantity != null ? String(p.stock_quantity) : '',
-                unit_en: p.unit_en || 'kg',
+                unit: p.unit || 'kg',
                 category_id: p.category_id || 1,
                 created_by: p.created_by || user.user_id
             })
@@ -118,7 +118,7 @@ function Profile({ t, user, setUser }) {
                 description_sc: '',
                 price: '',
                 stock_quantity: '',
-                unit_en: 'kg',
+                unit: 'kg',
                 category_id: 1,
                 created_by: user.user_id
             })
@@ -149,7 +149,7 @@ function Profile({ t, user, setUser }) {
             description_sc: prodForm.description_sc || undefined,
             price: Number(prodForm.price || 0),
             stock_quantity: prodForm.stock_quantity ? Number(prodForm.stock_quantity) : undefined,
-            unit_en: prodForm.unit_en,
+            unit: prodForm.unit,
             created_by: prodForm.created_by || user.user_id
         }
         try {
@@ -406,8 +406,8 @@ function Profile({ t, user, setUser }) {
                                 <label className="flex flex-col gap-1 font-medium">
                                     Unit
                                     <select
-                                        value={prodForm.unit_en}
-                                        onChange={e => setProdForm({ ...prodForm, unit_en: e.target.value })}
+                                        value={prodForm.unit}
+                                        onChange={e => setProdForm({ ...prodForm, unit: e.target.value })}
                                         className="border border-border rounded-lg px-3 py-2 font-normal focus:outline-none focus:border-green focus:ring-2 focus:ring-green/20"
                                     >
                                         <option value="kg">kg 公斤</option>

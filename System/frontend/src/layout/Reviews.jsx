@@ -202,9 +202,9 @@ function Reviews({ t, lang, user }) {
                         : lang === 'sc' && review.product_name_sc ? review.product_name_sc
                         : review.product_name || `Product #${review.product_id}`}
                     </p>
-                    {review.category_name && (
+                    {(review.category_name || review.category) && (
                       <span className="text-xs text-muted bg-bg px-2 py-0.5 rounded-full mt-1 inline-block">
-                        {review.category_name}
+                        {review.category_name || review.category}
                       </span>
                     )}
                   </div>

@@ -1,30 +1,29 @@
 function createUser(server, conn, message) {
-    server.post('/api/users', async (req, res) => {
-        const { full_name, email, password_hash, phone, role, address_id } = req.body;
+    server.post('/api/users', (req, res) => {
+        const { full_name, email, password_hash, phone, role, address_id } = req.body || {};
 
-        if (!full_name) {
-            res.send(message('error', 400, 'Missing required fields: full_name'));
-            res.end();
+        if (!full_name || typeof full_name !== 'string' || !full_name.trim()) {
+            res.status(400).send(message('error', 400, 'Missing required fields: full_name'));
             return;
-        } else if (!email) {
-            res.send(message('error', 400, 'Missing required fields: email'));
-            res.end();
+        }
+        if (!email || typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email.trim())) {
+            res.status(400).send(message('error', 400, 'A valid email is required.'));
             return;
-        } else if (!phone) {
-            res.send(message('error', 400, 'Missing required fields: phone'));
-            res.end();
+        }
+        if (!phone) {
+            res.status(400).send(message('error', 400, 'Missing required fields: phone'));
             return;
-        } else if (!password_hash) {
-            res.send(message('error', 400, 'Missing required fields: password_hash'));
-            res.end();
+        }
+        if (!password_hash) {
+            res.status(400).send(message('error', 400, 'Missing required fields: password_hash'));
             return;
-        } else if (!role) {
-            res.send(message('error', 400, 'Missing required fields: role'));
-            res.end();
+        }
+        if (!role) {
+            res.status(400).send(message('error', 400, 'Missing required fields: role'));
             return;
-        } else if (role !== 'customer' && role !== 'admin') {
-            res.send(message('error', 400, 'Invalid role value: must be "customer" or "admin"'));
-            res.end();
+        }
+        if (!['customer', 'farmer', 'admin'].includes(role)) {
+            res.status(400).send(message('error', 400, 'Invalid role value: must be "customer", "farmer" or "admin"'));
             return;
         }
 
@@ -32,20 +31,17 @@ function createUser(server, conn, message) {
                      VALUES ($1, $2, $3, $4, $5, $6)
                      RETURNING * ;`;
 
-        conn.query(sql, [full_name, email, password_hash, phone, role, address_id],
+        conn.query(sql, [full_name.trim(), email.trim().toLowerCase(), password_hash, phone, role, address_id ?? null],
             (err, result) => {
                 if (err) {
-                    res.send(message('error', 400, 'Database insert error: ' + err.message));
-                    res.end();
+                    res.status(400).send(message('error', 400, 'Database insert error: ' + err.message));
                     return;
                 }
                 if (result.rows.length === 0) {
-                    res.send(message('error', 400, 'The user could not be created.'));
-                    res.end();
+                    res.status(400).send(message('error', 400, 'The user could not be created.'));
                     return;
                 }
-                res.send(message('success', 201, null, result.rows[0]));
-                res.end();
+                res.status(201).send(message('success', 201, null, result.rows[0]));
             });
     });
 }

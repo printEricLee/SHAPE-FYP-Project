@@ -8,7 +8,6 @@ const UNIT_MAP = {
 
 function AddItem({ onProductAdded, user, t }) {
     const [addItem, setAddItem] = useState(false)
-    const langType = ['English', '繁體中文', '简体中文']
     const [activeLang, setActiveLang] = useState('en')
     const [category_id, setCategoryId] = useState('1')
     const [name_en, setNameEn] = useState('')
@@ -20,7 +19,7 @@ function AddItem({ onProductAdded, user, t }) {
     const [price, setPrice] = useState('')
     const [stock_quantity, setStockQuantity] = useState('')
     const [unit, setUnit] = useState('kg')
-    const [imageFile, setImageFile] = useState(null)
+    const [imageUrl, setImageUrl] = useState('')
     const [organic_certified, setOrganicCertified] = useState(false)
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState('')
@@ -46,7 +45,7 @@ function AddItem({ onProductAdded, user, t }) {
             price: Number(price),
             stock_quantity: stock_quantity ? Number(stock_quantity) : undefined,
             unit: unit,
-            image_url: imageFile || null,
+            image_url: imageUrl.trim() || null,
             organic_certified: organic_certified,
             created_by: user.user_id
         }
@@ -60,13 +59,14 @@ function AddItem({ onProductAdded, user, t }) {
                 const data = await res.json()
                 
                 if (data.status == "error") {
-                    throw new Error(data.message || 'Failed to create product')
+                    throw new Error(data.err_message || data.message || 'Failed to create product')
                 }
-                
+
+                setSuccess('Product added successfully')
                 setTimeout(() => {
                     setAddItem(false)
-                        if (typeof onProductAdded === 'function') onProductAdded()
-                        setSuccess('')
+                    if (typeof onProductAdded === 'function') onProductAdded()
+                    setSuccess('')
                     setNameEn('')
                     setNameTc('')
                     setNameSc('')
@@ -77,8 +77,8 @@ function AddItem({ onProductAdded, user, t }) {
                     setStockQuantity('')
                     setUnit('kg')
                     setOrganicCertified(false)
-                    setImageFile(null)
-                }, 0)
+                    setImageUrl('')
+                }, 700)
             })
             .catch(err => {
                 setError(err.message || 'Failed to connect to server')
@@ -258,12 +258,12 @@ function AddItem({ onProductAdded, user, t }) {
                                     </label>
 
                                     <label className="flex flex-col gap-1 font-medium">
-                                        Image File
+                                        Image URL
                                         <input
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={(e) => setImageFile(e.target.files[0])}
-                                            value={imageFile ? undefined : ''}
+                                            type="url"
+                                            value={imageUrl}
+                                            onChange={(e) => setImageUrl(e.target.value)}
+                                            placeholder="/product_images/Tomato.jpg"
                                             className="border border-border rounded-lg px-3 py-2 font-normal focus:outline-none focus:border-green focus:ring-2 focus:ring-green/20"
                                         />
                                     </label>
@@ -282,7 +282,6 @@ function AddItem({ onProductAdded, user, t }) {
 
                                 <button
                                     type="submit"
-                                    onClick={handleSubmit}
                                     disabled={submitting || !!success}
                                     className="w-full bg-green text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-green-dark transition-colors cursor-pointer disabled:opacity-50 mt-1"
                                 >

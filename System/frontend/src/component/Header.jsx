@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 
-function Header({ t, lang, cart, setLang, searchTerm, setSearchTerm, statusFilter, setStatusFilter, user, setUser }) {
+function Header({ t, cart, searchTerm, setSearchTerm, user }) {
     const navigate = useNavigate()
     const location = useLocation()
     const cartQty = cart.reduce((s, p) => s + (p.qty || 1), 0)
@@ -75,7 +75,7 @@ function Header({ t, lang, cart, setLang, searchTerm, setSearchTerm, statusFilte
                         onClick={() => navigate('/cart')}
                         aria-label="Cart"
                     >
-                        <img src="./shopping-cart.png" alt="Cart" className="w-5 h-5" />
+                        <img src="/shopping-cart.png" alt="Cart" className="w-5 h-5" />
                         {cartQty > 0 && (
                             <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 flex items-center justify-center rounded-full bg-accent text-white text-xs font-bold px-1">
                                 {cartQty}
@@ -100,7 +100,7 @@ function Header({ t, lang, cart, setLang, searchTerm, setSearchTerm, statusFilte
                             className="inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm cursor-pointer bg-green text-white hover:bg-green-dark transition-colors btn-shine"
                             onClick={() => navigate('/login')}
                         >
-                            <img src='./account.png' alt="Account" className="w-4 h-4 brightness-0 invert" />
+                            <img src='/account.png' alt="Account" className="w-4 h-4 brightness-0 invert" />
                             {t('top.login')}
                         </button>
                     )}

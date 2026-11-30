@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Hero from '../component/Banner'
 
 /* ------------------------------------------------------------------ */
 /*  Home Page                                                          */
 /* ------------------------------------------------------------------ */
-function HomePage({ t, searchTerm, statusFilter, cart, setCart, setStatusFilter }) {
+function HomePage({ t, setStatusFilter }) {
   const navigate = useNavigate()
   const categoryButtons = [
     { key: 'all', label: t('home.filter.all'), image: '/category/all.svg', statusFilter: 'all' },

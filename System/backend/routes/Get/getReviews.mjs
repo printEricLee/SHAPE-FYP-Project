@@ -26,7 +26,8 @@ function getReviews(server, conn, message) {
             const sql = `
                 SELECT r.*, 
                        u.full_name AS customer_name, u.email AS customer_email,
-                       p.name_en AS product_name, c.name AS category
+                       p.name_en AS product_name, p.name_tc AS product_name_tc, p.name_sc AS product_name_sc,
+                       c.name AS category, c.name AS category_name
                 FROM reviews r
                 JOIN users u ON r.customer_id = u.user_id
                 JOIN products p ON r.product_id = p.product_id
@@ -56,7 +57,8 @@ function getReviews(server, conn, message) {
             const sql = `
                 SELECT r.*, 
                        u.full_name AS customer_name,
-                       p.name_en AS product_name, c.name AS category
+                       p.name_en AS product_name, p.name_tc AS product_name_tc, p.name_sc AS product_name_sc,
+                       c.name AS category, c.name AS category_name
                 FROM reviews r
                 JOIN users u ON r.customer_id = u.user_id
                 JOIN products p ON r.product_id = p.product_id

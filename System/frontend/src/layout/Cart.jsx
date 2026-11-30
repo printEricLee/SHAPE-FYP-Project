@@ -28,7 +28,7 @@ function Cart({ t, lang, cart, setCart }) {
         <h1 className="text-2xl font-bold gradient-text" style={{fontFamily: "'Playfair Display', serif"}}>{t('cart.title')}</h1>
         {cart.length > 0 && (
           <span className="bg-green-light text-green-dark text-xs font-bold px-3 py-1 rounded-full">
-            {itemCount} items
+            {itemCount} {t('myorders.itemsCount')}
           </span>
         )}
       </div>
@@ -71,7 +71,7 @@ function Cart({ t, lang, cart, setCart }) {
                           <div>
                             <div className="font-semibold text-text">{item[`name_${lang}`] || item.name_en}</div>
                             <div className="text-muted text-xs mt-1 flex items-center gap-2">
-                              {item[`unit_${lang}`] || item.unit_en}
+                              {item[`unit_${lang}`] || item.unit || item.unit_en || ''}
                               {item.organic_certified && <span className="text-green-dark">🌿 Organic</span>}
                             </div>
                           </div>
